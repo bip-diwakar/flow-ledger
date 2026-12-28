@@ -1,14 +1,14 @@
 import type { EnrichedDiagnosis, EnrichedStep } from "@/lib/schema";
 import { roleColor, toolName } from "@/lib/ui";
 
-const LABEL_W = 150;
+export const LABEL_W = 150;
 const COL_W = 196;
 const ROW_H = 112;
 const LANE_PAD = 14;
-const TASK_W = 156;
-const TASK_H = 62;
-const DIAMOND = 30;
-const EVENT_R = 17;
+export const TASK_W = 156;
+export const TASK_H = 62;
+export const DIAMOND = 30;
+export const EVENT_R = 17;
 
 type Placed = { step: EnrichedStep; x: number; y: number; lane: number; column: number; leftGap: number; rightGap: number };
 
@@ -27,7 +27,7 @@ function esc(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function wrap(text: string, max = 20): string[] {
+export function wrapStepLabel(text: string, max = 20): string[] {
   const words = text.split(" ");
   const lines: string[] = [];
   let line = "";
@@ -148,8 +148,8 @@ export function renderProcessMapSvg(diagnosis: EnrichedDiagnosis): string {
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif">`,
     `<defs>`,
-    `<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8E8E93"/></marker>`,
-    `<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF3B30"/></marker>`,
+    `<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#635F58"/></marker>`,
+    `<marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A5362C"/></marker>`,
     `</defs>`,
     `<rect x="0" y="0" width="${width}" height="${height}" fill="#FFFFFF"/>`,
   ];
@@ -159,21 +159,21 @@ export function renderProcessMapSvg(diagnosis: EnrichedDiagnosis): string {
     const color = roleColor(role);
     parts.push(
       `<g>`,
-      `<rect x="0" y="${lane.top}" width="${width}" height="${lane.height}" fill="${lane.index % 2 ? "#F2F2F7" : "#FFFFFF"}"/>`,
+      `<rect x="0" y="${lane.top}" width="${width}" height="${lane.height}" fill="${lane.index % 2 ? "#F5F4ED" : "#FFFFFF"}"/>`,
       `<rect x="0" y="${lane.top}" width="${LABEL_W}" height="${lane.height}" fill="${color}" fill-opacity="0.07"/>`,
       `<rect x="0" y="${lane.top}" width="4" height="${lane.height}" fill="${color}"/>`,
       `<circle cx="26" cy="${lane.top + lane.height / 2}" r="5" fill="${color}"/>`,
-      `<text x="40" y="${lane.top + lane.height / 2 + 5}" font-size="14" font-weight="600" fill="#1C1C1E">${esc(role)} · ${Array.from(placed.values()).filter(p=>p.step.actorId===lane.id).length}</text>`,
-      `<line x1="0" x2="${width}" y1="${lane.top + lane.height}" y2="${lane.top + lane.height}" stroke="#E5E5EA"/>`,
+      `<text x="40" y="${lane.top + lane.height / 2 + 5}" font-size="14" font-weight="600" fill="#343431">${esc(role)} · ${Array.from(placed.values()).filter(p=>p.step.actorId===lane.id).length}</text>`,
+      `<line x1="0" x2="${width}" y1="${lane.top + lane.height}" y2="${lane.top + lane.height}" stroke="#DDDAD1"/>`,
       `</g>`,
     );
   }
 
-  for (const flow of flows) {
+  for (const [index, flow] of flows.entries()) {
     const a = placed.get(flow.from);
     const b = placed.get(flow.to);
     if (!a || !b) continue;
-    const points = routeFlow(a,b,flow.isLoopBack,lanes.at(-1)!.top+lanes.at(-1)!.height,flows.indexOf(flow));
+    const points = routeFlow(a,b,flow.isLoopBack,lanes.at(-1)!.top+lanes.at(-1)!.height,index);
     const label = edgeLabel(points);
     parts.push(`<polyline points="${points.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${flow.isLoopBack?"#B43B34":a.lane!==b.lane?"#47789B":"#969DA5"}" stroke-linejoin="round" ${flow.isLoopBack?'stroke-dasharray="6 5"':""} marker-end="url(#arrow)"/>`);
     if (flow.label) {
@@ -197,8 +197,8 @@ export function renderProcessMapSvg(diagnosis: EnrichedDiagnosis): string {
         `<g>`,
         `<circle cx="${p.x}" cy="${p.y}" r="${EVENT_R}" fill="white" stroke="${step.type==="start"?"#278052":"#28333B"}" stroke-width="${step.type==="end"?3:1.5}"/>`,
         step.type === "end" ? `<circle cx="${p.x}" cy="${p.y}" r="${EVENT_R - 5}" fill="none" stroke="#28333B"/>` : "",
-        ...wrap(step.label, 18).map(
-          (line, i) => `<text x="${p.x}" y="${p.y + EVENT_R + 16 + i * 14}" text-anchor="middle" font-size="12" fill="#3C3C43">${esc(line)}</text>`,
+        ...wrapStepLabel(step.label, 18).map(
+          (line, i) => `<text x="${p.x}" y="${p.y + EVENT_R + 16 + i * 14}" text-anchor="middle" font-size="12" fill="#494844">${esc(line)}</text>`,
         ),
         `</g>`,
       );
@@ -211,11 +211,11 @@ export function renderProcessMapSvg(diagnosis: EnrichedDiagnosis): string {
         `<g>`,
         `<path d="M${p.x} ${p.y - s} L${p.x + s} ${p.y} L${p.x} ${p.y + s} L${p.x - s} ${p.y}Z" fill="#FFF8EC" stroke="${color}" stroke-width="2"/>`,
         `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${color}">${step.gatewayKind==="parallel"?"+":"×"}</text>`,
-        ...wrap(step.label, 22).map(
-          (line, i) => `<text x="${p.x}" y="${p.y + s + 16 + i * 14}" text-anchor="middle" font-size="12" font-weight="500" fill="#1C1C1E">${esc(line)}</text>`,
+        ...wrapStepLabel(step.label, 22).map(
+          (line, i) => `<text x="${p.x}" y="${p.y + s + 16 + i * 14}" text-anchor="middle" font-size="12" font-weight="500" fill="#343431">${esc(line)}</text>`,
         ),
         problems > 0
-          ? `<circle cx="${p.x + s - 4}" cy="${p.y - s + 4}" r="10" fill="#FF3B30" stroke="#FFFFFF" stroke-width="2"/><text x="${p.x + s - 4}" y="${p.y - s + 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">#${rank}</text>`
+          ? `<circle cx="${p.x + s - 4}" cy="${p.y - s + 4}" r="10" fill="#A5362C" stroke="#FFFFFF" stroke-width="2"/><text x="${p.x + s - 4}" y="${p.y - s + 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">#${rank}</text>`
           : "",
         `</g>`,
       );
@@ -224,18 +224,18 @@ export function renderProcessMapSvg(diagnosis: EnrichedDiagnosis): string {
 
     const left = p.x - TASK_W / 2;
     const top = p.y - TASK_H / 2;
-    const lines = wrap(step.label);
+    const lines = wrapStepLabel(step.label);
     const meta = [(["email","whatsapp","phone"].includes(step.tool)?"✉ ":step.isManual?"✋ ":"⚙ ") + (tool || "Task"), step.waitTime ? `⏱ ${step.waitTime}` : ""].filter(Boolean).join("  ·  ");
     parts.push(
       `<g>`,
       `<rect x="${left}" y="${top}" width="${TASK_W}" height="${TASK_H}" rx="14" fill="#FFFFFF" stroke="${color}" stroke-width="1.6"${step.isManual ? ` stroke-dasharray="5 4"` : ""}/>`,
       `<rect x="${left}" y="${top}" width="6" height="${TASK_H}" rx="3" fill="${color}"/>`,
       ...lines.map(
-        (line, i) => `<text x="${left + 16}" y="${top + 22 + i * 16}" font-size="13" font-weight="600" fill="#1C1C1E">${esc(line)}</text>`,
+        (line, i) => `<text x="${left + 16}" y="${top + 22 + i * 16}" font-size="13" font-weight="600" fill="#343431">${esc(line)}</text>`,
       ),
-      meta ? `<text x="${left + 16}" y="${top + TASK_H - 10}" font-size="11" fill="${step.waitTime ? "#C93400" : "#8E8E93"}">${esc(meta)}</text>` : "",
+      meta ? `<text x="${left + 16}" y="${top + TASK_H - 10}" font-size="11" fill="${step.waitTime ? "#873A19" : "#635F58"}">${esc(meta)}</text>` : "",
       problems > 0
-        ? `<circle cx="${left + TASK_W - 6}" cy="${top + 6}" r="10" fill="#FF3B30" stroke="#FFFFFF" stroke-width="2"/><text x="${left + TASK_W - 6}" y="${top + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">#${rank}</text>`
+        ? `<circle cx="${left + TASK_W - 6}" cy="${top + 6}" r="10" fill="#A5362C" stroke="#FFFFFF" stroke-width="2"/><text x="${left + TASK_W - 6}" y="${top + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">#${rank}</text>`
         : "",
       `</g>`,
     );
@@ -309,7 +309,7 @@ export function renderBpmnXml(diagnosis: EnrichedDiagnosis): string {
   });
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="urn:said-and-done">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="urn:flow-ledger">
   <bpmn:collaboration id="Collaboration_1">
     <bpmn:participant id="Pool_1" name="${esc(diagnosis.process.name)}" processRef="Process_1"/>
   </bpmn:collaboration>
