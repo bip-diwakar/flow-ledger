@@ -16,3 +16,9 @@ export function clientFacingAnalysisError(message: string | null | undefined): s
   if (/[/\\](?:home|Users|tmp|var)[/\\]/.test(message)) return SERVICE_DOWN;
   return message.slice(0, 500);
 }
+
+// A page render may run in a different worker from the background task.
+// Leave enough time for a cold model load, retry and queued evidence.
+export function analysisExpired(started: Date | null, now = Date.now()) {
+  return !started || now - started.getTime() > 12 * 60 * 1000;
+}
