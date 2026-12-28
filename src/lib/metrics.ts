@@ -3,16 +3,16 @@ import { toolName } from "@/lib/ui";
 
 // Numbers the dashboard draws, all derived from one diagnosis.
 
-// Validated categorical slots (light surface): blue, orange, aqua, yellow, magenta, green, violet.
-export const series = ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2"];
+// Muted categorical colours for a light surface.
+export const series = ["#425C6A", "#993F23", "#266448", "#885110", "#855063", "#276746", "#68546C"];
 
 export const categoryColor: Record<string, string> = {
-  existing_tool: "#00B894",
-  ai_or_custom: "#257DE0",
-  digitise_first: "#F47230",
+  existing_tool: "#266448",
+  ai_or_custom: "#425C6A",
+  digitise_first: "#993F23",
 };
 
-export const severityColor: Record<string, string> = { high: "#E5484D", medium: "#F2A600", low: "#8E8E93" };
+export const severityColor: Record<string, string> = { high: "#A5362C", medium: "#885110", low: "#635F58" };
 
 export function metrics(d: EnrichedDiagnosis) {
   const work = d.process.steps.filter((s) => s.type === "task" || s.type === "decision");
