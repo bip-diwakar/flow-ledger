@@ -97,7 +97,7 @@ async function main() {
       industry: "Custom kitchens and wardrobes",
       focus:
         "How a quote gets from the first call to production, and where time is lost.",
-      shareToken: "oakjoint",
+      shareToken: crypto.randomUUID(),
       sources: {
         create: [
           {
@@ -147,7 +147,7 @@ async function main() {
             sourceIdsJson: JSON.stringify(["src_owner"]),
             triggerSourceId: "src_owner",
             triggeredBy: "Demo consultant",
-            model: "claude-opus-5-5",
+            model: "fixture",
             durationMs: 38000,
             fromCache: false,
             createdAt: new Date("2026-12-10T08:10:00.000Z"),
@@ -162,7 +162,7 @@ async function main() {
             triggeredBy: "Demo consultant",
             approvedBy: "Demo consultant",
             approvedAt: new Date("2026-12-10T09:40:00.000Z"),
-            model: "claude-opus-5-5",
+            model: "fixture",
             durationMs: 51000,
             fromCache: false,
             createdAt: new Date("2026-12-10T09:12:00.000Z"),
