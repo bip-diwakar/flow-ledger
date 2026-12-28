@@ -1,17 +1,17 @@
 // Shared visual vocabulary: role colours, recommendation categories, tool names.
 
-const rolePalette = ["#5856D6", "#007AFF", "#FF9500", "#34C759", "#FF2D55", "#AF52DE", "#30B0C7"];
+const rolePalette = ["#494844", "#993F23", "#895315", "#236346", "#883854", "#993F23", "#37646E"];
 
-// iOS system colours per role.
+// Workspace colours per role.
 const knownRoles: [RegExp, string][] = [
-  [/owner|founder|director|ceo/i, "#5856D6"],
-  [/office|admin|sales|account/i, "#007AFF"],
-  [/workshop|production|factory|floor|fitter/i, "#FF9500"],
-  [/manager|lead|supervisor/i, "#34C759"],
+  [/owner|founder|director|ceo/i, "#494844"],
+  [/office|admin|sales|account/i, "#993F23"],
+  [/workshop|production|factory|floor|fitter/i, "#895315"],
+  [/manager|lead|supervisor/i, "#236346"],
 ];
 
 export function roleColor(role: string | null | undefined): string {
-  if (!role || /^data$/i.test(role)) return "#8E8E93";
+  if (!role || /^data$/i.test(role)) return "#635F58";
   for (const [pattern, color] of knownRoles) if (pattern.test(role)) return color;
   let hash = 0;
   for (const char of role) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
@@ -35,33 +35,33 @@ export const categoryMeta: Record<string, { label: string; short: string; color:
   existing_tool: {
     label: "Use an existing tool",
     short: "Existing tool",
-    color: "#34C759",
-    soft: "bg-[#34C759]/12",
-    text: "text-[#248A3D]",
+    color: "#236346",
+    soft: "bg-[#236346]/12",
+    text: "text-[#256346]",
     hint: "Cheap and fast: an off-the-shelf tool solves it.",
   },
   ai_or_custom: {
     label: "AI or custom build",
     short: "AI / custom",
-    color: "#007AFF",
-    soft: "bg-[#007AFF]/12",
-    text: "text-[#0058B8]",
+    color: "#993F23",
+    soft: "bg-action/12",
+    text: "text-[#425C6A]",
     hint: "Needs AI or custom software.",
   },
   digitise_first: {
     label: "Digitise & fix first",
     short: "Fix first",
-    color: "#FF9500",
-    soft: "bg-[#FF9500]/14",
-    text: "text-[#C93400]",
+    color: "#895315",
+    soft: "bg-[#895315]/14",
+    text: "text-[#873A19]",
     hint: "Runs on paper or people disagree. Make it consistent before automating.",
   },
 };
 
 export const severityMeta: Record<string, { label: string; className: string }> = {
-  high: { label: "High impact", className: "bg-[#FF3B30]/12 text-[#D70015]" },
-  medium: { label: "Medium impact", className: "bg-[#FF9500]/14 text-[#C93400]" },
-  low: { label: "Low impact", className: "bg-black/5 text-[#636366]" },
+  high: { label: "High impact", className: "bg-[#A5362C]/12 text-[#D70015]" },
+  medium: { label: "Medium impact", className: "bg-[#895315]/14 text-[#873A19]" },
+  low: { label: "Low impact", className: "bg-black/5 text-muted" },
 };
 
 export const toolName: Record<string, string> = {
