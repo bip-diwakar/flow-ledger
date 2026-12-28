@@ -1,3 +1,9 @@
+export const interviewLimits = { messages: 60, text: 4000, role: 60 } as const;
+
+export function canAddInterviewPair(count: number) {
+  return count + 2 <= interviewLimits.messages;
+}
+
 type Turn = {
   role: "user" | "assistant";
   text: string;
