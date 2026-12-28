@@ -50,11 +50,38 @@ export function markStepAssumptions(d: EnrichedDiagnosis) {
 }
 
 export function scopeDiagnosis(d: EnrichedDiagnosis, json: string) {
+  return filterEvidence(d, json, false);
+}
+
+export function publishedDiagnosis(d: EnrichedDiagnosis, json: string) {
+  return filterEvidence(d, json, true);
+}
+
+function filterEvidence(d: EnrichedDiagnosis, json: string, publishing: boolean) {
   const ids = new Set(snapshotIds(json));
-  for (const finding of [
-    ...d.process.steps, ...d.problems, ...d.contradictions.flatMap(c => [c.statementA, c.statementB]),
-  ]) {
-    finding.evidence = finding.evidence.filter(e => ids.has(e.sourceId));
+  for (const item of [...d.process.steps, ...d.problems,
+    ...d.contradictions.flatMap(c => [c.statementA, c.statementB])]) {
+    const original = item.evidence;
+    item.evidence = original.filter(e => ids.has(e.sourceId) && (!publishing || (e.verified && e.quote.trim()))).map(e => ({
+      ...e, location: publishing ? e.matchedLocation || e.location : e.location,
+    }));
+    if (publishing && "scoreBreakdown" in item && !item.evidence.length) item.scoreBreakdown.evidenceBonus = 0;
+    // Local diagnoses can repeat the verbatim quote as the claim.
+    if ("claim" in item && original.some(e => e.quote.trim() === item.claim.trim()) &&
+        !item.evidence.some(e => e.quote.trim() === item.claim.trim())) {
+      item.claim = "Account awaiting verification";
+    }
   }
   return markStepAssumptions(d);
+}
+
+export function resolutionText(c: EnrichedDiagnosis["contradictions"][number]) {
+  const status = c.resolutionStatus ?? "open";
+  const label = { open: "Open", both_true: "Both accounts apply", confirmed_by_data: "Confirmed by data", resolved: "Resolved" }[status];
+  return [label, c.resolutionNote, status === "open" ? c.questionToResolve : null].filter(Boolean).join(" · ");
+}
+
+export function reportDate(v: { status: string; createdAt: Date; approvedAt?: Date | null }) {
+  const date = v.status === "approved" ? v.approvedAt : v.createdAt;
+  return date?.toISOString().slice(0, 10) ?? "Approval date unavailable";
 }

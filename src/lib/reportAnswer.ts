@@ -9,7 +9,12 @@ export function reportPassages(d:EnrichedDiagnosis, question:string, focus:strin
     ...d.problems.map(p=>({id:p.id,text:`#${p.rank} ${p.title}: ${p.description} ${p.recommendation.suggestedSolution}`})),
     ...d.contradictions.map(c=>({id:c.id,text:`${c.topic}: ${c.statementA.claim} / ${c.statementB.claim}. Status: ${c.resolutionStatus ?? "open"}.`})),
   ];
-  const words = question.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? [];
-  return items.map(item=>({...item,score:(focus && focus===item.id?5:0)+words.filter(w=>item.text.toLowerCase().includes(w)).length}))
-    .sort((a,b)=>b.score-a.score).slice(0,5);
+  const ignore = new Set("the and are can could would you your how long much many what who where when why does did this that about for from with tell have has qual como para por que uma dos das com".split(" "));
+  const tokens = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []);
+  const words = [...tokens(question)].filter(w => !ignore.has(w));
+  return items.map(item => {
+    const terms = tokens(item.text);
+    const matches = words.filter(w => terms.has(w)).length;
+    return { ...item, matches, score: matches + (focus === item.id ? 5 : 0) };
+  }).sort((a,b)=>b.score-a.score).slice(0,5);
 }
