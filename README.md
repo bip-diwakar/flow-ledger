@@ -1,20 +1,29 @@
-# Said & Done
+# Flow Ledger
 
-Said & Done is a discovery workspace for consultants. It turns interviews, notes and spreadsheets into a versioned workflow map, highlights conflicting accounts with links to the evidence, and helps a consultant decide what to fix before automating.
+**A local AI workspace for consultants investigating how a business actually works.**
 
-This repository is a staged release of the optimized Mac version. The first milestone contains the diagnosis foundation, PostgreSQL schema, synthetic demo and regression tests. The browser app and local Ollama integration arrive in later milestones.
+A workshop owner says quotes go out the day measurements are taken. The office reports three to five days from the first call. Are they timing the same part of the job? Flow Ledger puts both accounts beside the records so a consultant can check the dates, find the delay and decide what to fix first.
 
-## Check the foundation
+Built from Team A1’s **Said & Done**, winner of the Aylon challenge at the STG’26 hackathon in Bragança. Bip Diwakar adapted the team project for local use on a Mac.
 
-Use Node.js 22.13 or later.
+## Consultant workspace
 
-```bash
+This milestone includes local diagnosis, evidence review, version comparison and approval. Chat, publishing, integrations and the launcher are scheduled for the next milestone.
+
+Use Node.js 22.13 or later, PostgreSQL 16 and Ollama with `qwen3-vl:2b-instruct`. No paid account is required.
+
+## Manual setup
+
+
+For a separate local PostgreSQL database, copy `.env.example` to an ignored `.env`. Set both database URLs to your own local database, generate a random session secret of at least 32 characters and set `LOCAL_DEMO_ENTRY=1` only for an isolated local demo. Start Ollama on port 11434.
+
+```sh
 npm ci
-npx tsc --noEmit
-node --import tsx --test scripts/*.test.ts
+npx prisma migrate deploy
+npm run seed
+npm run dev
 ```
-
-Oak & Joint Carpentry and its business records are fictional.
+Open [the demo](http://127.0.0.1:3107/login?demo=1). Use synthetic data only. The demo bypasses sign-in in development and all accounts share the same workspaces. Keep the server on loopback.
 
 ## Credits
 
