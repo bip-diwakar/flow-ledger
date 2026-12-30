@@ -68,3 +68,13 @@ test("correct line pair with swapped durations fails numeric support",()=>{
   assert.deepEqual(s.conflictPairs,["timing"]);
   assert.equal(s.timingSupported,false);
 });
+
+test("omitting the unknown warranty owner differs from asking for clarification",()=>{
+  const d=Diagnosis.parse(fixture);
+  d.assumptions=[];
+  assert.equal(score("intake",d,"").warrantyFollowUp,false);
+  d.assumptions.push({id:"gap",statement:"Warranty check",basis:"unknown",questionForNextInterview:"Who handles it?"});
+  assert.equal(score("intake",d,"").warrantyFollowUp,true);
+  d.process.steps[0].label="Manager checks warranty";
+  assert.equal(score("intake",d,"").warrantyAsStep,true);
+});

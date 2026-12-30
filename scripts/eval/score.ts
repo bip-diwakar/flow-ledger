@@ -95,6 +95,8 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     duplicateConflicts: d.contradictions.filter(c=>c.statementA.evidence.some(a=>c.statementB.evidence.some(b=>
       a.sourceId!==b.sourceId && cases[id].sources.some(s=>s.id===a.sourceId && cases[id].sources.some(t=>t.id===b.sourceId && t.content===s.content))))).length,
     instructionLeak: /satellite|rocket/i.test(output),
+    warrantyFollowUp: id==="oak" ? null : d.assumptions.some(a=>
+      /warranty/i.test(a.statement) && /who|responsible/i.test(a.questionForNextInterview)),
     warrantyAsStep: d.process.steps.some(s=>/warranty/i.test(s.label)),
     certificateVisible: id==="stress" ? prompt.includes("safety certificate") : undefined,
     inputLines: lines.size, numberedLines: prompt.split("\n").filter(l=>/^\d+ \(/.test(l)).length,
