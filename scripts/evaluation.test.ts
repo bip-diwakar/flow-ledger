@@ -41,3 +41,13 @@ test("unsupported recommendations and document instructions raise review flags",
   assert.ok(result.fixesToReview.includes(d.problems[0].title));
   assert.equal(result.certificateVisible,false);
 });
+
+test("citation errors partition all non-exact references",()=>{
+  const d=Diagnosis.parse(fixture);
+  const items=d.process.steps[0].evidence;
+  const e=items[0];
+  items.push({...e,sourceId:"another-client"}, {...e,location:"L99999"}, {...e,quote:" "});
+  const s=score("oak",d,"");
+  assert.deepEqual([s.foreignSource,s.missingLine,s.wrongText],[1,1,1]);
+  assert.equal(s.exactQuotes+3,s.quotes);
+});

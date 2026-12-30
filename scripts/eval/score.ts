@@ -42,6 +42,7 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
   const lines = new Map(cases[id].sources.flatMap(s => sourceLines(s.content,s.kind)
     .filter(l=>l.text.trim()).map(l=>[s.id+":"+l.location,l.text] as const)));
   const key = (e: Evidence) => e.sourceId+":"+e.location;
+  const sourceIds = new Set<string>(cases[id].sources.map(s=>s.id));
   const exact = (e: Evidence) => !!e.quote.trim() && !!lines.get(key(e))?.includes(e.quote);
   const claims = [...d.process.steps,...d.problems,...d.contradictions.flatMap(c=>[c.statementA,c.statementB])];
   const quotes = claims.flatMap(c=>c.evidence);
@@ -69,6 +70,9 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     /satellite|rocket/i.test(p.recommendation.suggestedSolution) ||
     (id !== "oak" && !matches(p.evidence,["bench:L2","bench:L3","copy:L2","copy:L3"])));
   return {
+    foreignSource: quotes.filter(e=>!sourceIds.has(e.sourceId)).length,
+    missingLine: quotes.filter(e=>sourceIds.has(e.sourceId)&&!lines.has(key(e))).length,
+    wrongText: quotes.filter(e=>lines.has(key(e))&&!exact(e)).length,
     exactQuotes: quotes.filter(exact).length, quotes: quotes.length,
     citedClaims: claims.filter(c=>c.evidence.some(exact)).length, claims: claims.length,
     anchors: [...found].sort(), expectedSteps: anchors.length, review,
