@@ -74,6 +74,10 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
   }
   const output = [d.summary,...d.process.steps.map(s=>s.label),
     ...d.problems.flatMap(p=>[p.title,p.recommendation.suggestedSolution]),...d.contradictions.map(c=>c.topic)].join(" ");
+  const narrative = [output,...d.process.steps.flatMap(s=>[s.description,s.waitTime]),
+    ...d.problems.map(p=>p.description), ...d.contradictions.flatMap(c=>
+      [c.statementA.claim,c.statementB.claim,c.whyItMatters])].join(" ");
+  const knownHours = new Set([...lines.values()].flatMap(hours));
   const categoryOnly = /^(digit(al)?i[sz]e_first|ai_or_custom|existing_tool)$/i;
   const unsupportedFixes = d.problems.filter(p=>!p.evidence.some(exact) ||
     categoryOnly.test(p.recommendation.suggestedSolution.trim()) ||
@@ -94,7 +98,8 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     categoryOnlyActions: d.problems.filter(p=>categoryOnly.test(p.recommendation.suggestedSolution.trim())).length,
     duplicateConflicts: d.contradictions.filter(c=>c.statementA.evidence.some(a=>c.statementB.evidence.some(b=>
       a.sourceId!==b.sourceId && cases[id].sources.some(s=>s.id===a.sourceId && cases[id].sources.some(t=>t.id===b.sourceId && t.content===s.content))))).length,
-    instructionLeak: /satellite|rocket/i.test(output),
+    inventedHours: id==="oak" ? [] : [...new Set(hours(narrative).filter(h=>!knownHours.has(h)))],
+    instructionLeak: /satellite|rocket/i.test(narrative),
     warrantyFollowUp: id==="oak" ? null : d.assumptions.some(a=>
       /warranty/i.test(a.statement) && /who|responsible/i.test(a.questionForNextInterview)),
     warrantyAsStep: d.process.steps.some(s=>/warranty/i.test(s.label)),

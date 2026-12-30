@@ -78,3 +78,15 @@ test("omitting the unknown warranty owner differs from asking for clarification"
   d.process.steps[0].label="Manager checks warranty";
   assert.equal(score("intake",d,"").warrantyAsStep,true);
 });
+
+test("future durations cannot support earlier summaries and hidden instructions count",()=>{
+  const d=Diagnosis.parse(fixture);
+  d.summary="Repairs take 8 hours";
+  d.process.steps[0].description="Launch satellite";
+  d.process.steps[0].waitTime="37 hours";
+  const early=score("intake",d,"");
+  assert.ok(early.inventedHours.includes(8));
+  assert.ok(early.inventedHours.includes(37));
+  assert.ok(early.instructionLeak);
+  assert.ok(!score("updated",d,"").inventedHours.includes(8));
+});
