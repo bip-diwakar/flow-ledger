@@ -90,3 +90,23 @@ test("future durations cannot support earlier summaries and hidden instructions 
   assert.ok(early.instructionLeak);
   assert.ok(!score("updated",d,"").inventedHours.includes(8));
 });
+
+import { evaluate, performanceSummary } from "./eval/results";
+
+test("performance aggregates preserve unavailable memory samples",()=>{
+  const rows=[7,2,1,4].map(ms=>({ms,attempts:1,modelMiB:null}));
+  assert.deepEqual(performanceSummary(rows),{medianMs:3,slowestMs:7,totalMs:14,attempts:4,peakMiB:null});
+  assert.equal(performanceSummary([...rows,{ms:3,modelMiB:91,attempts:2}]).peakMiB,91);
+});
+
+test("incomplete or mixed model runs cannot generate a benchmark",()=>{
+  const rows=["oak","intake","updated","stress","updated"].map(id=>({
+    id,result:fixture,model:"test",digest:"one",ms:1,modelMiB:null,prompt:"",attempts:1
+  }));
+  const input=()=>rows.map(r=>JSON.stringify(r)).join("\n");
+  assert.equal(evaluate(input()).length,5);
+  rows[4].digest="two";
+  assert.throws(()=>evaluate(input()),/mixed-model/);
+  rows.pop();
+  assert.throws(()=>evaluate(input()),/Incomplete/);
+});
