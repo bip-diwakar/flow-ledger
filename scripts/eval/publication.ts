@@ -98,3 +98,48 @@ test("draft edits persist the change summary against the preceding version",asyn
   });
   assert.ok(await saveDraft({...version,status:"draft"} as Version,version.diagnosisJson));
 });
+
+test("client Q&A selects only the token's latest approval and excludes consultant context",async t=>{
+  const {POST}=await import("../../src/app/api/share/[token]/ask/route");
+  const {buildCopilotPrompt}=await import("../../src/lib/copilot");
+  const internal=structuredClone(d);
+  internal.summary="Approved bicycle intake";
+  internal.contradictions[0].resolutionNote="INTERNAL_NOTE";
+  internal.process.steps[0].evidence[0].quote="RAW_TRANSCRIPT";
+  const consultant=buildCopilotPrompt({
+    client:{name:"Bike demo",industry:null,website:null,focus:null},
+    briefJson:null,diagnosis:internal,focus:internal.process.steps[0].id,
+    sources:[],history:[{role:"user",text:"PRIVATE_CHAT"}],message:"What is intake?"
+  });
+  assert.match(consultant,/PRIVATE_CHAT/);
+  assert.match(consultant,/RAW_TRANSCRIPT/);
+  const prompts:string[]=[];
+  t.mock.method(globalThis,"fetch",async (_url:unknown,init:RequestInit)=>{
+    prompts.push(String(init.body));
+    return new Response(null,{status:503});
+  });
+  const queries:unknown[]=[];
+  t.mock.method(prisma.version,"findFirst",async (query:{where:{client:{shareToken:string}}})=>{
+    queries.push(query);
+    const token=query.where.client.shareToken;
+    if(token==="invalid") return null;
+    const summary=token==="bike"?internal.summary:"Approved bakery intake";
+    return {...version,diagnosisJson:JSON.stringify({...internal,summary})};
+  });
+  for (const token of ["bike","bakery","invalid"]) {
+    const response=await POST(new Request("http://localhost",{method:"POST",
+      body:JSON.stringify({question:"What is intake?",focus:"summary"})}),{params:Promise.resolve({token})});
+    const body=await response.text();
+    assert.deepEqual(queries.at(-1),{where:{status:"approved",client:{shareToken:token}},
+      orderBy:{number:"desc"},select:{diagnosisJson:true,sourceIdsJson:true}});
+    if(token==="invalid"){assert.equal(response.status,404);continue;}
+    const expected=token==="bike"?/Approved bicycle/:/Approved bakery/;
+    const other=token==="bike"?/Approved bakery/:/Approved bicycle/;
+    for(const text of [prompts.at(-1)!,body]){
+      assert.match(text,expected);
+      assert.doesNotMatch(text,other);
+      assert.doesNotMatch(text,/PRIVATE_CHAT|INTERNAL_NOTE|RAW_TRANSCRIPT/);
+    }
+  }
+  assert.equal(prompts.length,2);
+});
