@@ -51,3 +51,20 @@ test("citation errors partition all non-exact references",()=>{
   assert.deepEqual([s.foreignSource,s.missingLine,s.wrongText],[1,1,1]);
   assert.equal(s.exactQuotes+3,s.quotes);
 });
+
+test("correct line pair with swapped durations fails numeric support",()=>{
+  const d=Diagnosis.parse(fixture);
+  const c=d.contradictions[0];
+  d.contradictions=[c];
+  function side(sourceId:string,n:number) {
+    const quote=cases.updated.sources.find(s=>s.id===sourceId)!.content.split("\n")[n-1];
+    return {claim:quote,evidence:[{sourceId,speakerRole:null,location:"L"+n,quote}]};
+  }
+  c.statementA=side("bench",2);
+  c.statementB=side("lead",1);
+  assert.equal(score("updated",d,"").timingSupported,true);
+  [c.statementA.claim,c.statementB.claim]=[c.statementB.claim,c.statementA.claim];
+  const s=score("updated",d,"");
+  assert.deepEqual(s.conflictPairs,["timing"]);
+  assert.equal(s.timingSupported,false);
+});

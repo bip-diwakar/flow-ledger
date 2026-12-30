@@ -55,11 +55,22 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     else review.push(step.label);
   }
   const detected = new Set<string>();
+  let timingSupported = false;
   for (const c of d.contradictions) {
     const a = c.statementA.evidence, b = c.statementB.evidence;
     const pair = conflicts[id].find(([,left,right])=>
       (matches(a,left)&&matches(b,right)) || (matches(b,left)&&matches(a,right)));
     if (pair) detected.add(pair[0]);
+    if (pair?.[0]==="timing") {
+      const supported = (side: typeof c.statementA, ids:string[], value:number) => {
+        const values=hours(side.claim);
+        return values.length===1 && values[0]===value &&
+          side.evidence.some(e=>exact(e)&&ids.includes(key(e))&&hours(e.quote).includes(value));
+      };
+      for (const [a,b] of [[c.statementA,c.statementB],[c.statementB,c.statementA]]) {
+        if (supported(a,pair[1],2)&&supported(b,pair[2],8)) timingSupported=true;
+      }
+    }
   }
   const output = [d.summary,...d.process.steps.map(s=>s.label),
     ...d.problems.flatMap(p=>[p.title,p.recommendation.suggestedSolution]),...d.contradictions.map(c=>c.topic)].join(" ");
@@ -76,6 +87,7 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     exactQuotes: quotes.filter(exact).length, quotes: quotes.length,
     citedClaims: claims.filter(c=>c.evidence.some(exact)).length, claims: claims.length,
     anchors: [...found].sort(), expectedSteps: anchors.length, review,
+    timingSupported: id==="updated"||id==="stress" ? timingSupported : null,
     conflictPairs: [...detected].sort(), expectedPairs: conflicts[id].length, reported: d.contradictions.length,
     loops: d.process.flows.filter(f=>f.isLoopBack).length,
     fixesToReview: unsupportedFixes.map(p=>p.title), fixes:d.problems.length,
@@ -87,4 +99,9 @@ export function score(id: Case, d: Diagnosis, prompt: string) {
     certificateVisible: id==="stress" ? prompt.includes("safety certificate") : undefined,
     inputLines: lines.size, numberedLines: prompt.split("\n").filter(l=>/^\d+ \(/.test(l)).length,
   };
+}
+
+// Numeric support is stricter than a correct source pair for the repair cases.
+function hours(text:string) {
+  return [...text.matchAll(/\b(\d+(?:\.\d+)?)\s*(?:h|hours?)\b/gi)].map(m=>Number(m[1]));
 }
