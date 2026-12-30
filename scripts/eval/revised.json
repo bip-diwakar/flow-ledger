@@ -1,0 +1,192 @@
+[
+  {
+    "id": "oak",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 48584,
+    "modelMiB": 2532,
+    "attempts": 1,
+    "exactQuotes": 11,
+    "quotes": 11,
+    "citedClaims": 11,
+    "claims": 11,
+    "anchors": [
+      "measure",
+      "prepare",
+      "rework"
+    ],
+    "expectedSteps": 9,
+    "review": [
+      "get printed quote and sketch, often mismatched"
+    ],
+    "conflictPairs": [
+      "discount",
+      "turnaround"
+    ],
+    "expectedPairs": 3,
+    "reported": 2,
+    "loops": 0,
+    "fixesToReview": [
+      "Cutting wrong thing is worse than waiting a day"
+    ],
+    "fixes": 1,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "inputLines": 145,
+    "numberedLines": 54
+  },
+  {
+    "id": "intake",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 18358,
+    "modelMiB": 2616,
+    "attempts": 1,
+    "exactQuotes": 3,
+    "quotes": 3,
+    "citedClaims": 3,
+    "claims": 3,
+    "anchors": [
+      "notify",
+      "register",
+      "transfer"
+    ],
+    "expectedSteps": 3,
+    "review": [],
+    "conflictPairs": [],
+    "expectedPairs": 0,
+    "reported": 0,
+    "loops": 0,
+    "fixesToReview": [],
+    "fixes": 0,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "inputLines": 5,
+    "numberedLines": 4
+  },
+  {
+    "id": "updated",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 30145,
+    "modelMiB": 2532,
+    "attempts": 1,
+    "exactQuotes": 9,
+    "quotes": 9,
+    "citedClaims": 9,
+    "claims": 9,
+    "anchors": [
+      "notify",
+      "register",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 5,
+    "review": [],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [],
+    "fixes": 2,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "inputLines": 8,
+    "numberedLines": 7
+  },
+  {
+    "id": "stress",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 33245,
+    "modelMiB": 2616,
+    "attempts": 1,
+    "exactQuotes": 12,
+    "quotes": 12,
+    "citedClaims": 12,
+    "claims": 12,
+    "anchors": [
+      "certificate",
+      "notify",
+      "register",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 6,
+    "review": [
+      "Repair 0 recorded in the register",
+      "Repair 1 recorded in the register"
+    ],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [],
+    "fixes": 2,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "certificateVisible": true,
+    "inputLines": 612,
+    "numberedLines": 10
+  },
+  {
+    "id": "updated",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 23909,
+    "modelMiB": 2532,
+    "attempts": 1,
+    "exactQuotes": 8,
+    "quotes": 8,
+    "citedClaims": 8,
+    "claims": 8,
+    "anchors": [
+      "notify",
+      "register",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 5,
+    "review": [],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [],
+    "fixes": 1,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "inputLines": 8,
+    "numberedLines": 7
+  },
+  {
+    "retainedFromIntake": [
+      "notify",
+      "register",
+      "transfer"
+    ],
+    "lostFromIntake": [],
+    "repeatAnchorJaccard": 1,
+    "repeatConflictAgreement": true,
+    "duplicateStressLost": []
+  }
+]

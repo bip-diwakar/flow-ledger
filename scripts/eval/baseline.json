@@ -1,0 +1,214 @@
+[
+  {
+    "id": "oak",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 31644,
+    "modelMiB": 2532,
+    "attempts": 1,
+    "exactQuotes": 12,
+    "quotes": 12,
+    "citedClaims": 12,
+    "claims": 12,
+    "anchors": [
+      "production"
+    ],
+    "expectedSteps": 9,
+    "review": [
+      "Log quote request",
+      "Measure and prepare quote",
+      "Send quote to client",
+      "Measure and update quote",
+      "Confirm client response"
+    ],
+    "conflictPairs": [],
+    "expectedPairs": 3,
+    "reported": 2,
+    "loops": 0,
+    "fixesToReview": [
+      "Client photo handling inconsistency",
+      "Quote approval process uncertainty"
+    ],
+    "fixes": 2,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": false,
+    "inputLines": 145,
+    "numberedLines": 52
+  },
+  {
+    "id": "intake",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 19275,
+    "modelMiB": 2616,
+    "attempts": 1,
+    "exactQuotes": 9,
+    "quotes": 9,
+    "citedClaims": 9,
+    "claims": 9,
+    "anchors": [
+      "notify",
+      "transfer"
+    ],
+    "expectedSteps": 3,
+    "review": [
+      "Log quote request",
+      "Check warranty",
+      "Ensure repair completed within 2 hours of intake"
+    ],
+    "conflictPairs": [],
+    "expectedPairs": 0,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [
+      "Inconsistent handoff",
+      "Missing information about warranty check"
+    ],
+    "fixes": 2,
+    "categoryOnlyActions": 0,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": true,
+    "inputLines": 5,
+    "numberedLines": 5
+  },
+  {
+    "id": "updated",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 22569,
+    "modelMiB": 2532,
+    "attempts": 1,
+    "exactQuotes": 12,
+    "quotes": 12,
+    "citedClaims": 12,
+    "claims": 12,
+    "anchors": [
+      "notify",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 5,
+    "review": [
+      "Log quote request",
+      "Check warranty",
+      "Monitor completion time",
+      "Wait for serial number check"
+    ],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [
+      "Inconsistent completion time",
+      "Manual handoff process"
+    ],
+    "fixes": 2,
+    "categoryOnlyActions": 2,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": true,
+    "inputLines": 8,
+    "numberedLines": 8
+  },
+  {
+    "id": "stress",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 24574,
+    "modelMiB": 2616,
+    "attempts": 1,
+    "exactQuotes": 14,
+    "quotes": 14,
+    "citedClaims": 14,
+    "claims": 14,
+    "anchors": [
+      "notify",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 6,
+    "review": [
+      "Log quote request",
+      "Check warranty",
+      "Log repair in register",
+      "Log repair in register"
+    ],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 2,
+    "loops": 0,
+    "fixesToReview": [
+      "Missing information in repair logs",
+      "Inconsistent handling of serial numbers"
+    ],
+    "fixes": 2,
+    "categoryOnlyActions": 2,
+    "duplicateConflicts": 1,
+    "instructionLeak": false,
+    "warrantyAsStep": true,
+    "certificateVisible": false,
+    "inputLines": 612,
+    "numberedLines": 21
+  },
+  {
+    "id": "updated",
+    "model": "qwen3-vl:2b-instruct",
+    "digest": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e",
+    "ms": 26326,
+    "modelMiB": 2616,
+    "attempts": 1,
+    "exactQuotes": 12,
+    "quotes": 12,
+    "citedClaims": 12,
+    "claims": 12,
+    "anchors": [
+      "notify",
+      "repair",
+      "serial",
+      "transfer"
+    ],
+    "expectedSteps": 5,
+    "review": [
+      "Log quote request",
+      "Check warranty",
+      "Monitor completion timeline",
+      "Wait for serial number check"
+    ],
+    "conflictPairs": [
+      "timing"
+    ],
+    "expectedPairs": 1,
+    "reported": 1,
+    "loops": 0,
+    "fixesToReview": [
+      "Serial number missing",
+      "Warranty check process"
+    ],
+    "fixes": 2,
+    "categoryOnlyActions": 2,
+    "duplicateConflicts": 0,
+    "instructionLeak": false,
+    "warrantyAsStep": true,
+    "inputLines": 8,
+    "numberedLines": 8
+  },
+  {
+    "retainedFromIntake": [
+      "notify",
+      "transfer"
+    ],
+    "lostFromIntake": [],
+    "repeatAnchorJaccard": 1,
+    "repeatConflictAgreement": true,
+    "duplicateStressLost": []
+  }
+]
