@@ -6,7 +6,11 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { approveVersion, deleteClient, setClientArchived, deleteSource, editFinding, reanalyse, retryBrief } from "@/app/actions";
+import { BuildSheet } from "@/components/BuildHandoff";
 import { ClientHistory } from "@/components/ClientHistory";
+import { ClientSimpleView } from "@/components/ClientSimpleView";
+import { PortalGuide } from "./PortalGuide";
+import { CopilotDrawer } from "@/components/CopilotDrawer";
 import { AddMaterialDialog } from "@/components/AddMaterialDialog";
 import { Dashboard } from "@/components/Dashboard";
 import { EvidenceQuote } from "@/components/EvidenceQuote";
@@ -14,6 +18,8 @@ import { IconTile, NavBar, Pill, Row, Section, Segmented, Sheet } from "@/compon
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
 import { MapLegend, ProcessMap } from "@/components/ProcessMap";
+import { ConnectionsDialog } from "@/components/WorkspaceExtras";
+import { GoogleImportSheet, type GoogleStatus } from "@/components/GoogleImport";
 import { clientFacingAnalysisError } from "@/lib/analysisError";
 import { formatWhen, problemTypeLabel } from "@/lib/labels";
 import type { WorkspaceData } from "@/lib/loadWorkspace";
@@ -67,13 +73,27 @@ function RankDot({ rank, color }: { rank: number; color: string }) {
   );
 }
 
-export function Workspace({ data, readOnly = false }: { data: WorkspaceData; readOnly?: boolean }) {
+export function Workspace({ data, readOnly = false, google, userId }: { userId?: string; data: WorkspaceData; readOnly?: boolean; google?: GoogleStatus }) {
   const router = useRouter();
   const params = useSearchParams();
+  const [language, setLanguage] = useState("en-US");
   const [tab, setTab] = useState<Tab>(() => startingTab(params.get("tab"), readOnly, !!data.showing));
   const [selection, setDetail] = useState<Detail>(null);
   const detail = resolveSelection(selection, data.showing?.diagnosis);
   const [adding, setAdding] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [building, setBuilding] = useState(false);
+  const [focus, setFocus] = useState("");
+  const [copilotOpen, toggleCopilot] = useState(false);
+  const [chatMounted, setChatMounted] = useState(false);
+  function setCopilotOpen(open: boolean) {
+    if (open) setChatMounted(true);
+    toggleCopilot(open);
+  }
+  const [copiedQa, setCopiedQa] = useState(false);
+  const [connecting, setConnecting] = useState(params.get("connections") === "1");
+  const [importing, setImporting] = useState(params.get("import") === "1");
   const [highlight, setHighlight] = useState<{ ids: string[]; label: string } | null>(null);
 
   const showing = data.showing;
@@ -147,7 +167,7 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
     <div className="min-h-screen bg-canvas pb-24">
       {readOnly ? <NavBar left={<Logo size={24} />} /> : null}
 
-      <main className={`mx-auto max-w-6xl px-4 md:px-8`}>
+      <main className={`mx-auto max-w-6xl px-4 md:px-8 ${copilotOpen ? "lg:mr-[400px]" : ""}`}>
         <div className="ledger-heading">
           <div className="min-w-0">
             <p className="eyebrow mb-1 text-action">{readOnly ? "Approved discovery" : "Client workspace"}</p>
@@ -191,6 +211,40 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
             <div className="ledger-actions flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => setCopilotOpen(true)}
+                title="Ask the Discovery Copilot or edit the draft with AI"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-action/12 px-4 py-2 text-[15px] font-semibold text-action transition hover:bg-action/20"
+              >
+                <Icon name="sparkle" className="h-4 w-4" /> Chat
+              </button>
+              <button
+                type="button"
+                onClick={() => setExporting(true)}
+                disabled={!showing}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[15px] font-medium text-ink ring-1 ring-black/[0.08] transition hover:bg-[#F8F6F1] disabled:text-[#9E9B93]"
+              >
+                <Icon name="upload" className="h-4 w-4 rotate-180" /> Export
+              </button>
+              <button
+                type="button"
+                onClick={() => setSharing(true)}
+                disabled={!data.approved || !data.shareToken}
+                title={data.approved ? "Share with the client" : "Approve a version to share it"}
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[15px] font-medium text-ink ring-1 ring-black/[0.08] transition hover:bg-[#F8F6F1] disabled:text-[#9E9B93]"
+              >
+                <Icon name="share" className="h-4 w-4" /> Share
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuilding(true)}
+                disabled={!showing}
+                title="Connect your coding assistant"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[15px] font-medium ring-1 ring-line hover:bg-wash disabled:opacity-30"
+              >
+                <Icon name="bolt" className="h-4 w-4" /> <span className="hidden sm:inline">Start building</span><span className="sm:hidden">Build</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setAdding(true)}
                 className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-action px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-[#7C321B]"
               >
@@ -201,7 +255,7 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
         </div>
 
         {!readOnly && params.get("notice") && <p role="alert" className="p-3 text-amber-900">{params.get("notice")}</p>}
-        {readOnly ? null : <StatusCard data={data} onAdd={() => setAdding(true)} />}
+        {readOnly ? null : <StatusCard data={data} onDiscuss={id => { setFocus(id); setCopilotOpen(true); }} onAdd={() => setAdding(true)} />}
 
         <WorkspaceTabs data={data} tab={tab} readOnly={readOnly} select={next => {
           setTab(next);
@@ -211,6 +265,19 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
         {showing && (tab === "diagnosis" || (tab === "map" && !readOnly)) &&
           <Overview version={showing} readOnly={readOnly} />}
 
+        {readOnly && diagnosis && data.shareToken && <PortalGuide language={language} setLanguage={setLanguage} key={showing?.number} diagnosis={diagnosis} token={data.shareToken} spotlight={id=>{setTab("map");setDetail(null);setHighlight(id?{ids:[id],label:diagnosis.process.steps.find(s=>s.id===id)?.label ?? id}:null);}} />}
+        {tab === "simple" && diagnosis ? (
+          <ClientSimpleView
+            language={language}
+            clientName={data.client.name}
+            shareToken={data.shareToken}
+            diagnosis={diagnosis}
+            onStep={(s) => setDetail({ kind: "step", item: s })}
+            onProblem={(p) => setDetail({ kind: "problem", item: p })}
+            onContradiction={(c) => setDetail({ kind: "contradiction", item: c })}
+            onOpenMap={() => setTab("map")}
+          />
+        ) : null}
 
         {tab === "diagnosis" || tab === "priorities" || tab === "conflicts" ? (
           diagnosis ? (
@@ -255,8 +322,9 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
               <MapLegend />
               {detail && detail.kind!=="brief" && <div className="space-y-3">
                 {detail.kind==="step" && <StepSheet key={detail.item.id} inline step={detail.item} role={roleOf.get(detail.item.actorId) ?? ""} problems={[]} onProblem={p=>setDetail({kind:"problem",item:p})} versionId={editable?showing!.versionId:null} clientId={clientId} readOnly={readOnly} sourceTitles={sourceTitles} onClose={()=>setDetail(null)} />}
-                {diagnosis.problems.filter(p=>detail.kind==="problem"?p.id===detail.item.id:detail.kind==="step" && p.relatedStepIds.includes(detail.item.id)).map(p=><div key={p.id}><ProblemSheet inline problem={p} onMap={()=>setHighlight({ids:p.relatedStepIds,label:p.title})} versionId={editable?showing!.versionId:null} clientId={clientId} readOnly={readOnly} sourceTitles={sourceTitles} onClose={()=>setDetail(null)} /></div>)}
-                {diagnosis.contradictions.filter(c=>detail.kind==="contradiction"?c.id===detail.item.id:detail.kind==="step" && c.relatedStepIds.includes(detail.item.id)).map(c=><div key={c.id}><ContradictionSheet inline item={c} onMap={()=>setHighlight({ids:c.relatedStepIds,label:c.topic})} versionId={editable?showing!.versionId:null} clientId={clientId} readOnly={readOnly} sourceTitles={sourceTitles} onClose={()=>setDetail(null)} /></div>)}
+                {diagnosis.problems.filter(p=>detail.kind==="problem"?p.id===detail.item.id:detail.kind==="step" && p.relatedStepIds.includes(detail.item.id)).map(p=><div key={p.id}><ProblemSheet inline problem={p} onMap={()=>setHighlight({ids:p.relatedStepIds,label:p.title})} versionId={editable?showing!.versionId:null} clientId={clientId} readOnly={readOnly} sourceTitles={sourceTitles} onClose={()=>setDetail(null)} />{!readOnly && <button className="p-2 text-action" onClick={()=>{setFocus(p.id);setCopilotOpen(true);}}>Discuss this problem in chat</button>}</div>)}
+                {diagnosis.contradictions.filter(c=>detail.kind==="contradiction"?c.id===detail.item.id:detail.kind==="step" && c.relatedStepIds.includes(detail.item.id)).map(c=><div key={c.id}><ContradictionSheet inline item={c} onMap={()=>setHighlight({ids:c.relatedStepIds,label:c.topic})} versionId={editable?showing!.versionId:null} clientId={clientId} readOnly={readOnly} sourceTitles={sourceTitles} onClose={()=>setDetail(null)} />{!readOnly && <button className="p-2 text-action" onClick={()=>{setFocus(c.id);setCopilotOpen(true);}}>Discuss this conflict in chat</button>}</div>)}
+                {!readOnly && detail.kind==="step" && <button onClick={()=>{setFocus(detail.item.id);setCopilotOpen(true);}}>Discuss this step in chat</button>}
               </div>}
             </div>
           ) : (
@@ -314,6 +382,29 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
               <Row onClick={() => setAdding(true)} tone="action" leading={<IconTile icon="plus" color="#993F23" />} title="Add material" />
             </Section>
 
+            <Section header="Find and connect" footer="Search your Gmail and Drive for earlier emails and documents about this client, send a self-service Q&A link, or connect automations.">
+              <Row
+                onClick={() => setImporting(true)}
+                chevron
+                leading={<IconTile icon="link" color="#236346" />}
+                title="Find in Gmail & Drive"
+                subtitle={google?.email ? `Connected as ${google.email}` : "Earlier emails, negotiations and documents"}
+              />
+              {data.interviewToken ? (
+                <Row
+                  onClick={async () => {
+                    const url = `${window.location.origin}/interview/${data.interviewToken}`;
+                    await navigator.clipboard.writeText(url);
+                    setCopiedQa(true);
+                    setTimeout(() => setCopiedQa(false), 2000);
+                  }}
+                  leading={<IconTile icon={copiedQa ? "check" : "sparkle"} color="#993F23" />}
+                  title={copiedQa ? "Self-service Q&A link copied" : "Self-service client Q&A link"}
+                  subtitle="Let the client answer adaptive AI questions; replies become a source"
+                />
+              ) : null}
+              <Row onClick={() => setConnecting(true)} chevron leading={<IconTile icon="clock" color="#494844" />} title="Recorder & automations" subtitle="A private link for new material" />
+            </Section>
 
             <Section header="Before the first interview">
               <Row
@@ -390,12 +481,27 @@ export function Workspace({ data, readOnly = false }: { data: WorkspaceData; rea
       {detail?.kind === "brief" ? <BriefSheet data={data} onClose={() => setDetail(null)} /> : null}
 
       {adding ? <AddMaterialDialog clientId={clientId} onClose={() => setAdding(false)} /> : null}
+      {importing && google ? <GoogleImportSheet clientId={clientId} clientName={data.client.name} google={google} onClose={() => setImporting(false)} /> : null}
+      {connecting && data.ingestKey ? <ConnectionsDialog data={data} onClose={() => setConnecting(false)} /> : null}
+      {building && showing ? (
+        <BuildSheet key={showing.versionId}
+          clientId={clientId}
+          clientName={data.client.name}
+          version={showing.number}
+          approved={showing.status === "approved"}
+          approvedBy={showing.approvedBy}
+          onClose={() => setBuilding(false)}
+        />
+      ) : null}
+      {exporting && showing ? <ExportSheet clientId={clientId} version={showing.number} sources={data.sources.filter(s => showing.sourceIds.includes(s.id))} onClose={() => setExporting(false)} /> : null}
+      {sharing && data.shareToken ? <ShareSheet token={data.shareToken} interviewToken={data.interviewToken} onClose={() => setSharing(false)} /> : null}
+      {!readOnly && userId && chatMounted && <CopilotDrawer storageKey={`ledger:chat:v1:${userId}:${clientId}`} focus={focus} setFocus={setFocus} open={copilotOpen} data={data} onClose={() => setCopilotOpen(false)} />}
     </div>
     </ReviewRevision.Provider>
   );
 }
 
-function StatusCard({ data, onAdd }: { data: WorkspaceData; onAdd: () => void }) {
+function StatusCard({ data, onAdd, onDiscuss }: { data: WorkspaceData; onAdd: () => void; onDiscuss: (id: string) => void }) {
   const params = useSearchParams();
   const failed = params.get("failed");
   const showing = data.showing;
@@ -443,13 +549,13 @@ function StatusCard({ data, onAdd }: { data: WorkspaceData; onAdd: () => void })
           <form action={reanalyse}><input type="hidden" name="clientId" value={data.client.id} /><Submit idle="Update draft" busy="Starting…" className="rounded-full bg-wash px-3 py-2 text-action" /></form>
         </div>
       ) : !showing && !data.sources.length ? (
-        <button className={box} onClick={onAdd}>Add the first interview →</button>
+        <button className={box} onClick={() => onDiscuss("")}>Prepare the first interview →</button>
       ) : showing && showing.status !== "approved" ? (
         <div className={box}>
           <IconTile icon="check" color="#236346" />
           <div className="min-w-0 flex-1">
             <p className="text-[15px] font-semibold">Version {showing.number} is a draft</p>
-            <p className="text-[13px] text-muted">{conflict ? conflict.topic : "Review the evidence before approval."}</p>
+            <p className="text-[13px] text-muted">{conflict ? <button className="text-action underline" onClick={() => onDiscuss(conflict.id)}>Investigate: {conflict.topic}</button> : "Review the evidence, then approve to share."}</p>
             {review && <p role="status" className="mt-1 text-sm text-amber-900">
               Conflicts fell from {review.count} to {showing.diagnosis.contradictions.length}. Check whether the missing ones were resolved.{" "}
               <a className="font-semibold underline" href={review.href}>Review v{review.version}</a>
@@ -958,6 +1064,130 @@ function BriefSheet({ data, onClose }: { data: WorkspaceData; onClose: () => voi
           </div>
         </form>
       )}
+    </Sheet>
+  );
+}
+
+function ShareSheet({ token, interviewToken, onClose }: { token: string; interviewToken: string | null; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const [copiedQa, setCopiedQa] = useState(false);
+  const url = typeof window === "undefined" ? `/share/${token}` : `${window.location.origin}/share/${token}`;
+  const qaUrl = interviewToken ? (typeof window === "undefined" ? `/interview/${interviewToken}` : `${window.location.origin}/interview/${interviewToken}`) : null;
+  return (
+    <Sheet title="Share with client" onClose={onClose}>
+      <p className="mt-5 px-1 text-[15px] text-charcoal">
+        The client sees the latest approved version: summary, process map, contradictions and recommendations with proof. Drafts and transcripts stay private.
+      </p>
+      <Section header="Approved diagnosis (read-only)">
+        <Row title={<span className="block truncate text-[15px]">{url}</span>} />
+        <Row
+          tone="action"
+          onClick={async () => {
+            await navigator.clipboard.writeText(url);
+            setCopied(true);
+          }}
+          title={copied ? "Copied" : "Copy link"}
+          leading={<IconTile icon={copied ? "check" : "link"} color="#993F23" />}
+        />
+        <Row tone="action" href={`/share/${token}`} title="Open client view" leading={<IconTile icon="eye" color="#236346" />} />
+      </Section>
+
+      {qaUrl && interviewToken ? (
+        <Section header="Self-service discovery Q&A" footer="Optional: send this link to collect answers from the owner or staff. Their replies save as a new source and draft.">
+          <Row title={<span className="block truncate text-[15px]">{qaUrl}</span>} />
+          <Row
+            tone="action"
+            onClick={async () => {
+              await navigator.clipboard.writeText(qaUrl);
+              setCopiedQa(true);
+            }}
+            title={copiedQa ? "Copied" : "Copy Q&A interview link"}
+            leading={<IconTile icon={copiedQa ? "check" : "sparkle"} color="#993F23" />}
+          />
+          <Row tone="action" href={`/interview/${interviewToken}`} title="Preview client Q&A" leading={<IconTile icon="eye" color="#993F23" />} />
+        </Section>
+      ) : null}
+    </Sheet>
+  );
+}
+
+function ExportSheet({
+  clientId,
+  version,
+  sources,
+  onClose,
+}: {
+  clientId: string;
+  version: number;
+  sources: WorkspaceData["sources"];
+  onClose: () => void;
+}) {
+  const [includePdf, setIncludePdf] = useState(true);
+  const [includeDiagram, setIncludeDiagram] = useState(true);
+  const [includeSources, setIncludeSources] = useState(false);
+  const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>(() => sources.map((s) => s.id));
+
+  function toggleSource(id: string) {
+    setSelectedSourceIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  const query = new URLSearchParams({
+    version: String(version),
+    pdf: includePdf ? "1" : "0",
+    diagram: includeDiagram ? "1" : "0",
+  });
+  if (includeSources && selectedSourceIds.length > 0) {
+    query.set("sourceIds", selectedSourceIds.join(","));
+  }
+  const packageUrl = `/api/clients/${clientId}/package?${query.toString()}`;
+
+  return (
+    <Sheet title="Export" onClose={onClose}>
+      <p className="mt-5 px-1 text-[15px] text-charcoal">Version {version} of the diagnosis, ready to send or keep.</p>
+      <Section footer="Opens the full print-formatted report (including interactive charts and process map) to print or Save as PDF.">
+        <Row href={`/report/${clientId}?version=${version}`} chevron leading={<IconTile icon="file" color="#A5362C" />} title="Print-ready report view" subtitle="Summary, charts, process map, recommendations with proof" />
+      </Section>
+
+      <Section header="Client package (.zip)" footer="Choose exactly what to bundle into the .zip download (includes Markdown and structured JSON for engineering handoff).">
+        <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[16px]">
+          <span>Executive report (PDF)</span>
+          <input type="checkbox" checked={includePdf} onChange={(e) => setIncludePdf(e.target.checked)} className="h-4 w-4 accent-action" />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[16px]">
+          <span>Process map diagram (SVG + BPMN 2.0 XML)</span>
+          <input type="checkbox" checked={includeDiagram} onChange={(e) => setIncludeDiagram(e.target.checked)} className="h-4 w-4 accent-action" />
+        </label>
+        <label className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3 text-[16px]">
+          <span>Include chosen transcripts &amp; files</span>
+          <input type="checkbox" checked={includeSources} onChange={(e) => setIncludeSources(e.target.checked)} className="h-4 w-4 accent-action" />
+        </label>
+        {includeSources && sources.length > 0 ? (
+          <div className="divide-y divide-black/[0.06] bg-[#F8F6F1] px-4 py-1">
+            {sources.map((s) => (
+              <label key={s.id} className="flex cursor-pointer items-center justify-between gap-3 py-2.5 pl-3 text-[14px] text-charcoal">
+                <span className="min-w-0 truncate">
+                  {s.title}
+                  {s.speakerRole ? <span className="ml-1.5 text-[12px] text-muted">· {s.speakerRole}</span> : null}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={selectedSourceIds.includes(s.id)}
+                  onChange={() => toggleSource(s.id)}
+                  className="h-4 w-4 shrink-0 accent-action"
+                />
+              </label>
+            ))}
+          </div>
+        ) : null}
+      </Section>
+
+      <a
+        href={packageUrl}
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-action py-3 text-[16px] font-semibold text-white transition hover:bg-[#7C321B]"
+      >
+        <Icon name="upload" className="h-4 w-4 rotate-180" />
+        Download client package (.zip)
+      </a>
     </Sheet>
   );
 }

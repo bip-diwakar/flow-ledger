@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Workspace } from "@/components/Workspace";
+import { prisma } from "@/lib/db";
+import { googleConfigured } from "@/lib/google";
 import { loadWorkspace } from "@/lib/loadWorkspace";
 import { requireUser } from "@/lib/session";
 
@@ -19,7 +21,8 @@ async function WorkspaceScreen({
   const user = await requireUser();
   const data = await loadWorkspace(id, query);
   if (!data) notFound();
-  return <Workspace key={JSON.stringify([user.id, id, data.showing?.versionId, data.showing?.revision])} data={data} />;
+  const account = await prisma.googleAccount.findUnique({ where: { userId: user.id }, select: { email: true } });
+  return <Workspace userId={user.id} key={JSON.stringify([user.id, id, data.showing?.versionId, data.showing?.revision])} data={data} google={{ configured: googleConfigured(), email: account?.email ?? null }} />;
 }
 
 export default function ClientPage({
