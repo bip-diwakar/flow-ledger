@@ -92,3 +92,19 @@ For the optional live benchmark, run `bash scripts/eval/check.sh live` with Olla
 ## Credits and origin
 
 Flow Ledger is a local edition of **Said & Done**, originally built by Team A1 for Aylon’s STG’26 hackathon challenge in Bragança. Team A1 included Bip Diwakar, Ekaterine Kopaliani, Yanish Shrestha and Ali Zein. The application is based on the team implementation. The release reorganizes it for local use and adapts Bip’s earlier workspace design. [Provenance and changes](docs/Provenance.md) separates the team baseline, Mac changes and this release.
+
+## AI reliability checks
+
+[Measured benchmark](docs/Benchmark.md) · [Earlier evaluation notes](docs/Verification.md)
+
+Use Node 22.13+ and run `npm ci` in a fresh checkout. No database, credentials or application server required.
+
+- `npm run eval` runs offline scoring, simulated transport failures and publication tests. The client Q&A test intercepts the model request and checks that two synthetic tokens select separate approved summaries. Private consultant chat, transcript text and internal resolution notes must stay outside the prompt and guided reply. An invalid token must return 404. This tests route logic with simulated storage and transport, not production access controls.
+- For the measured configuration use Node 22.22.2, Ollama 0.40.21 and a locally installed `qwen3-vl:2b-instruct` on loopback port 11434. Compare the digest against the report. With Ollama running, use `npm run --silent eval -- live > benchmark-local.md`. Test logs go to stderr. Keep the generated report local. For JSON lines use `bash scripts/eval/check.sh live` instead. Each live invocation performs five sequential diagnoses. No automatic downloads. A failed test or incomplete run exits nonzero. Quality scores are observations, not pass thresholds.
+- Oak is the development example. The synthetic bike repair cases test incomplete intake, a new opposing account, duplicate documents, an instruction embedded in a 600-line stress case and a repeat of the update. The two updates use the same intake diagnosis. Keep reference labels in `scripts/eval/score.ts` out of model prompts. Repeated observations are correlated.
+
+### Reading the results
+
+The recorded run matched 44/44 quotes by source, line and exact substring. It matched 22/28 expected step anchors and 5/6 expected opposing source pairs, counting the repeat. Oak alone missed six step anchors and one pair. Review the original evidence before acting. A matching quote can still support a different claim. Unmatched steps can be valid paraphrases.
+
+Numeric checks require the manager's two hours and mechanic's eight hours on the correct sides of the repair dispute. The unknown warranty owner should prompt a question. Additional flags scan for novel numeric hour values, planted instruction terms, duplicate conflicts and recommendations outside the expected evidence. These narrow checks cannot detect every hallucination. Latency includes local diagnosis and parsing. Model size samples come from Ollama every second and may miss peaks. Compare repeated runs under similar machine load.
