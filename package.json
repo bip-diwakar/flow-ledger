@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "eval": "bash scripts/eval/check.sh --markdown",
     "dev": "next dev --hostname 127.0.0.1 --port 3107",
     "build": "prisma generate && next build",
     "start": "next start --hostname 127.0.0.1 --port 3107",
