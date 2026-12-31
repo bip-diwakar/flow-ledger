@@ -105,6 +105,6 @@ Use Node 22.13+ and run `npm ci` in a fresh checkout. No database, credentials o
 
 ### Reading the results
 
-The recorded run matched 44/44 quotes by source, line and exact substring. It matched 22/28 expected step anchors and 5/6 expected opposing source pairs, counting the repeat. Oak alone missed six step anchors and one pair. Review the original evidence before acting. A matching quote can still support a different claim. Unmatched steps can be valid paraphrases.
+The initial run, before [interview action recovery](docs/Benchmark.md#interview-action-recovery), matched 44/44 quotes by source, line and exact substring. It matched 22/28 expected step anchors and 5/6 expected opposing source pairs, counting the repeat. Oak alone missed six step anchors and one pair. Review the original evidence before acting. A matching quote can still support a different claim. Unmatched steps can be valid paraphrases.
 
 Numeric checks require the manager's two hours and mechanic's eight hours on the correct sides of the repair dispute. The unknown warranty owner should prompt a question. Additional flags scan for novel numeric hour values, planted instruction terms, duplicate conflicts and recommendations outside the expected evidence. These narrow checks cannot detect every hallucination. Latency includes local diagnosis and parsing. Model size samples come from Ollama every second and may miss peaks. Compare repeated runs under similar machine load.
