@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectEvidence } from "../src/lib/localEvidence";
-import { statements, directActions, triggers } from "../src/lib/actionRecovery";
+import { statements, directActions, triggers, milestones } from "../src/lib/actionRecovery";
 
 function rows(content:string) {
   return selectEvidence([{id:"dispatch",title:"Interview",speakerRole:"Dispatcher",kind:"transcript",content}],null).lines;
@@ -23,4 +23,10 @@ test("incoming requests belong to the named caller, not the interviewer",()=>{
   const [row]=rows("When a supplier calls, I open the register.");
   assert.equal(triggers(row,1)[0].role,"Supplier");
   assert.deepEqual(triggers(rows("When they call, I answer.")[0],1),[]);
+});
+
+test("handoffs retain their condition and milestones do not inherit the speaker",()=>{
+  const [a,b]=rows("When the manager signs, I release the order.\nAssembly starts after payment clears.");
+  assert.equal(milestones(a,1)[0].label,"When the manager signs, I release the order");
+  assert.equal(milestones(b,2)[0].role,"Unconfirmed role");
 });

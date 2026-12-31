@@ -42,3 +42,17 @@ export function triggers(row:Row, line:number) {
     return [candidate(incoming[1]+" "+incoming[2],role,line)];
   });
 }
+
+// Keep prerequisites on the action. An activity starting does not identify its operator.
+export function milestones(row:Row, line:number) {
+  return statements(row).flatMap(sentence=>{
+    if (sentence.length>120) return [];
+    if (/^when (?:the |a )?[\w -]+, (?:I|we) (?:print|send|forward|hand|transfer|deliver|submit|release)\b/i.test(sentence)) {
+      return [candidate(sentence,row.source.speakerRole!,line)];
+    }
+    if (/^[A-Za-z]+(?: [A-Za-z]+)? (?:starts|begins|ends) (?:once|as soon as|after|when) .+/i.test(sentence)) {
+      return [candidate(sentence,"Unconfirmed role",line)];
+    }
+    return [];
+  });
+}
