@@ -73,7 +73,16 @@ function covered(action:Action, other:Action) {
 // Model order stays intact. Prefer explicit starts and handoffs to routine tasks.
 // For other additions use a preceding action from the same interview when possible.
 export function recoverActions(lines:Row[], original:Action[]) {
-  const result=[...original];
+  // Preserve named contacts and alternatives when a repeat action has
+  // been compressed into a paraphrase. Keep its original place in the map.
+  const result=original.map(step=>{
+    const row=lines[step.line-1];
+    if (!/\bagain\b/i.test(step.label) || row.source.speakerRole!==step.role) return step;
+    const matches=directActions(row,step.line).filter(a=>
+      /\bagain\b/i.test(a.label) && /\bor\b/i.test(a.label) &&
+      words(step.label).has(a.label.split(" ")[0].toLowerCase()));
+    return matches.length===1 && matches[0].label!==step.label ? {...step,label:matches[0].label} : step;
+  });
   const starts=lines.flatMap((row,i)=>triggers(row,i+1));
   const pending=[
     ...starts,

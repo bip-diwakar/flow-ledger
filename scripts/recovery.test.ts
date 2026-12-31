@@ -44,3 +44,12 @@ test("bounded recovery retains model order and avoids duplicated tasks",()=>{
   assert.deepEqual(recoverActions(input,merged),merged);
   assert.equal(recoverActions(input,Array(12).fill(first)).length,12);
 });
+
+test("repeat work keeps the stated contact and alternative without adding a second task",()=>{
+  const input=rows("Then we call the driver or scan the package again.");
+  const old=directActions(input[0],1)[0];
+  const compressed={...old,label:"calls or scans again"};
+  assert.deepEqual(recoverActions(input,[compressed]),[old]);
+  const different={...compressed,role:"Courier"};
+  assert.deepEqual(recoverActions(input,[different]),[different]);
+});
