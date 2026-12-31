@@ -16,3 +16,18 @@ export function statements(row: Row) {
   return text.split(/(?<=[.!?])\s+/).filter(s =>
     !/[?"“”]|\b(?:might|maybe|should|would|could|sometimes|if|unless|never|cannot|not|no|rarely|used to|hypothetical|example)\b|n['’]t\b/i.test(s));
 }
+
+export type Action = { label:string; role:string; line:number; tool:import("./schema").Step["tool"] };
+
+function candidate(label:string,role:string,line:number):Action {
+  return {label:label.replace(/[.!]$/, "").trim(),role,line,tool:"unknown"};
+}
+
+// Preserve the object and any alternatives rather than inventing a normalized task.
+export function directActions(row:Row, line:number) {
+  return statements(row).flatMap(sentence=>{
+    const action = /^(?:then |next |afterwards )?(?:I|we) ((?:scan|log|record|collect|register|check|inspect|verify|take|prepare|process|copy|enter|type|print|send|forward|hand|call|contact|notify|deliver|ship|review|sign|approve|pack|measure|repair|schedule|submit|file|issue) .+)$/i.exec(sentence)?.[1];
+    if (!action || action.length>120 || /^(?:\w+) (it|this|that|them|him|her)\b|\b(?:but|except|instead of|only if|used to)\b/i.test(action)) return [];
+    return [candidate(action,row.source.speakerRole!,line)];
+  });
+}
