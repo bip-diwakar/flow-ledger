@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectEvidence } from "../src/lib/localEvidence";
-import { statements, directActions, triggers, milestones } from "../src/lib/actionRecovery";
+import { statements, directActions, triggers, milestones, recoverActions } from "../src/lib/actionRecovery";
 
 function rows(content:string) {
   return selectEvidence([{id:"dispatch",title:"Interview",speakerRole:"Dispatcher",kind:"transcript",content}],null).lines;
@@ -34,4 +34,13 @@ test("handoffs retain their condition and milestones do not inherit the speaker"
 test("per-item clerical work uses the action, not the frequency as a task",()=>{
   const [row]=rows("Every parcel I copy the tracking code by hand.");
   assert.equal(directActions(row,9)[0].label,"copy the tracking code by hand");
+});
+
+test("bounded recovery retains model order and avoids duplicated tasks",()=>{
+  const input=rows("I scan each parcel.\nI log the shipment.\nI scan each parcel.\nI deliver the shipment.");
+  const first=directActions(input[0],1)[0], last=directActions(input[3],4)[0];
+  const merged=recoverActions(input,[first,last]);
+  assert.deepEqual(merged.map(s=>s.line),[1,2,4]);
+  assert.deepEqual(recoverActions(input,merged),merged);
+  assert.equal(recoverActions(input,Array(12).fill(first)).length,12);
 });

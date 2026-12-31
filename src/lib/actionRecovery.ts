@@ -57,3 +57,37 @@ export function milestones(row:Row, line:number) {
     return [];
   });
 }
+
+function words(label:string) {
+  return new Set(label.toLowerCase().match(/\p{L}{4,}/gu)?.map(w=>w.replace(/s$/,"")));
+}
+
+function covered(action:Action, other:Action) {
+  const target=words(action.label);
+  const known=words(other.label);
+  const matches=[...target].filter(w=>known.has(w)).length;
+  return action.label.toLowerCase()===other.label.toLowerCase() ||
+    (matches>=2 && matches>=Math.min(target.size,known.size)*0.75);
+}
+
+// Model order stays intact. Prefer explicit starts and handoffs to routine tasks.
+// For other additions use a preceding action from the same interview when possible.
+export function recoverActions(lines:Row[], original:Action[]) {
+  const result=[...original];
+  const starts=lines.flatMap((row,i)=>triggers(row,i+1));
+  const pending=[
+    ...starts,
+    ...lines.flatMap((row,i)=>milestones(row,i+1)),
+    ...lines.flatMap((row,i)=>directActions(row,i+1)),
+  ];
+  for (const action of pending) {
+    if (result.length>=12) break;
+    const start=starts.includes(action);
+    if (result.some(other=>covered(action,other) || (!start && action.line===other.line))) continue;
+    const source=lines[action.line-1].source.id;
+    const previous=result.findLastIndex(other=>other.line<action.line && lines[other.line-1].source.id===source);
+    const position=start ? 0 : previous<0 ? result.length : previous+1;
+    result.splice(position,0,action);
+  }
+  return result;
+}
