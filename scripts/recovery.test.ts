@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { selectEvidence } from "../src/lib/localEvidence";
+import { statements } from "../src/lib/actionRecovery";
+
+function rows(content:string) {
+  return selectEvidence([{id:"dispatch",title:"Interview",speakerRole:"Dispatcher",kind:"transcript",content}],null).lines;
+}
+
+test("recovery requires attributed, affirmative transcript statements",()=>{
+  const [row]=rows("Dispatcher: I scan each box. I never send refunds. If asked, I call the driver.");
+  assert.deepEqual(statements(row),["I scan each box."]);
+  assert.deepEqual(statements(rows("Driver: I call the depot.")[0]),[]);
+  assert.deepEqual(statements({...row,source:{...row.source,kind:"spreadsheet"}}),[]);
+});
