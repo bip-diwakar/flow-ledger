@@ -30,3 +30,8 @@ test("handoffs retain their condition and milestones do not inherit the speaker"
   assert.equal(milestones(a,1)[0].label,"When the manager signs, I release the order");
   assert.equal(milestones(b,2)[0].role,"Unconfirmed role");
 });
+
+test("per-item clerical work uses the action, not the frequency as a task",()=>{
+  const [row]=rows("Every parcel I copy the tracking code by hand.");
+  assert.equal(directActions(row,9)[0].label,"copy the tracking code by hand");
+});

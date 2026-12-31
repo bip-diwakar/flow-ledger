@@ -27,7 +27,8 @@ function candidate(label:string,role:string,line:number):Action {
 // Preserve the object and any alternatives rather than inventing a normalized task.
 export function directActions(row:Row, line:number) {
   return statements(row).flatMap(sentence=>{
-    const action = /^(?:then |next |afterwards )?(?:I|we) ((?:scan|log|record|collect|register|check|inspect|verify|take|prepare|process|copy|enter|type|print|send|forward|hand|call|contact|notify|deliver|ship|review|sign|approve|pack|measure|repair|schedule|submit|file|issue) .+)$/i.exec(sentence)?.[1];
+    const recurring = /^(?:for )?every [a-z]+(?: [a-z]+)?,? (?:I|we) ((?:copy|enter|record|check|verify|log|scan|attach) .+)$/i.exec(sentence);
+    const action = recurring?.[1] ?? /^(?:then |next |afterwards )?(?:I|we) ((?:scan|log|record|collect|register|check|inspect|verify|take|prepare|process|copy|enter|type|print|send|forward|hand|call|contact|notify|deliver|ship|review|sign|approve|pack|measure|repair|schedule|submit|file|issue) .+)$/i.exec(sentence)?.[1];
     if (!action || action.length>120 || /^(?:\w+) (it|this|that|them|him|her)\b|\b(?:but|except|instead of|only if|used to)\b/i.test(action)) return [];
     return [candidate(action,row.source.speakerRole!,line)];
   });
