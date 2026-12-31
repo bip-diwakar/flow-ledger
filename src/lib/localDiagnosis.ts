@@ -1,3 +1,4 @@
+import { recoverActions } from "./actionRecovery";
 import { z } from "zod";
 import { runStructured } from "@/lib/ai";
 import { selectEvidence, roleOf, overlaps, plausiblePair, friction, reviewPairs, supportsAction } from "./localEvidence";
@@ -88,6 +89,15 @@ export async function makeLocalDiagnosis(
     return false;
   });
   if (outline.steps.length < 2) throw new Error("Too few supported actions to map. Add evidence of at least two workflow steps.");
+  const modelSteps = new Set(outline.steps);
+  outline.steps = recoverActions(lines, outline.steps);
+  const recovered = outline.steps.filter(step => !modelSteps.has(step));
+  if (recovered.length) assumptions.push({
+    id: "local_recovered",
+    statement: "Additional interview actions need review.",
+    basis: recovered.map(step => step.label).join(" · "),
+    questionForNextInterview: "Where do these actions fit, and which depend on a condition?",
+  });
   const pairs = new Set<string>();
   const actors = [...new Set(outline.steps.map(step => step.role))].map((role, i) => ({
     id: previous?.actors.find(actor => actor.role === role)?.id ?? `local_actor_${i + 1}_${role.toLowerCase().replace(/\W+/g, "_")}`,
@@ -107,7 +117,7 @@ export async function makeLocalDiagnosis(
     id: stepId(step.label, i),
     type: i === 0 ? "start" : i === outline.steps.length - 1 ? "end" : "task",
     label: step.label,
-    description: step.label,
+    description: modelSteps.has(step) ? step.label : "From the interview. Confirm the role and sequence: " + step.label,
     actorId: actors.find(actor => actor.role === step.role)!.id,
     tool: step.tool,
     isManual: step.tool !== "software",
