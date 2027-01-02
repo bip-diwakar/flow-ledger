@@ -24,6 +24,7 @@ import { clientFacingAnalysisError } from "@/lib/analysisError";
 import { formatWhen, problemTypeLabel } from "@/lib/labels";
 import type { WorkspaceData } from "@/lib/loadWorkspace";
 import type { EnrichedContradiction, EnrichedProblem, EnrichedStep, EnrichedDiagnosis } from "@/lib/schema";
+import { approvalReadiness } from "@/lib/reviewCheck";
 import { accountLabels } from "@/lib/snapshot";
 import { categoryMeta, levelWord, roleColor, toolName } from "@/lib/ui";
 
@@ -516,6 +517,7 @@ function StatusCard({ data, onAdd, onDiscuss }: { data: WorkspaceData; onAdd: ()
   const latest = Math.max(0, ...data.history.map(v => v.number));
   const pendingNotes = data.sources.filter(s => s.origin === "client_note" && (!showing || showing.number === latest) && !showing?.sourceIds.includes(s.id));
   const conflict = showing?.diagnosis.contradictions.find(c => !c.resolutionStatus || c.resolutionStatus === "open");
+  const readiness = showing && showing.status !== "approved" ? approvalReadiness(showing.diagnosis, review ?? null) : null;
   const analysisError = clientFacingAnalysisError(data.analysisError);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
@@ -569,7 +571,17 @@ function StatusCard({ data, onAdd, onDiscuss }: { data: WorkspaceData; onAdd: ()
                 : `Conflicts fell from ${review.count} to ${showing.diagnosis.contradictions.length}${review.droppedTopics.length ? ` (missing: ${review.droppedTopics.join(", ")})` : ""}. Check whether the missing ones were resolved.`}{" "}
               <a className="font-semibold underline" href={review.href}>Review v{review.version}</a>
             </p>}
-            <p className="text-sm text-amber-800">{showing.diagnosis.process.steps.some(s => !s.evidence.some(e => e.verified)) && "Some steps lack verified evidence. They will be shared as assumptions with follow-up questions."}</p>
+            {readiness && (
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Approval checklist">
+                {readiness.items.map(item => (
+                  <li key={item.key} className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${item.status === "ok" ? "bg-[#236346]/12 text-[#1B6A3A]" : "bg-[#895315]/12 text-[#873A19]"}`}>
+                    {item.status === "ok" ? "✓ " : "• "}
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="text-sm text-amber-800">{readiness && readiness.unverifiedSteps.length > 0 && "Some steps lack verified evidence. They will be shared as assumptions with follow-up questions."}</p>
           </div>
           <form action={approveVersion}>
             <RevisionInput />
