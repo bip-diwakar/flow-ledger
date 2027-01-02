@@ -95,6 +95,17 @@ export function accountLabels(c: {
   return [label(c.statementA.evidence, "First account"), label(c.statementB.evidence, "Second account")];
 }
 
+export function exportSlug(name: string, fallback = "diagnosis"): string {
+  const clean = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return clean || fallback;
+}
+
 export function reportDate(v: { status: string; createdAt: Date; approvedAt?: Date | null }) {
   const date = v.status === "approved" ? v.approvedAt : v.createdAt;
   return date?.toISOString().slice(0, 10) ?? "Approval date unavailable";

@@ -1,4 +1,4 @@
-import { accountLabels, resolutionText, reportDate, publishedDiagnosis, snapshotIds } from "@/lib/snapshot";
+import { accountLabels, exportSlug, resolutionText, reportDate, publishedDiagnosis, snapshotIds } from "@/lib/snapshot";
 import JSZip from "jszip";
 import { prisma } from "@/lib/db";
 import { buildDiagnosisPdf } from "@/lib/pdfReport";
@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
 
   const d = publishedDiagnosis(EnrichedDiagnosis.parse(JSON.parse(version.diagnosisJson)), version.sourceIdsJson);
   const format = new URL(request.url).searchParams.get("format") === "zip" ? "zip" : "pdf";
-  const slug = client.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "diagnosis";
+  const slug = exportSlug(client.name);
 
   const pdfBytes = buildDiagnosisPdf({
     clientName: client.name,

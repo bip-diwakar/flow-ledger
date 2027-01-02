@@ -1,4 +1,4 @@
-import { accountLabels, resolutionText, reportDate, publishedDiagnosis, snapshotSources } from "@/lib/snapshot";
+import { accountLabels, exportSlug, resolutionText, reportDate, publishedDiagnosis, snapshotSources } from "@/lib/snapshot";
 import JSZip from "jszip";
 import { prisma } from "@/lib/db";
 import { buildDiagnosisPdf } from "@/lib/pdfReport";
@@ -108,7 +108,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const folder = zip.folder("sources")!;
     const usedNames = new Set<string>();
     for (const s of chosenSources) {
-      let base = s.title.replace(/[^\w\- ]+/g, "").trim() || s.id;
+      let base = exportSlug(s.title, s.id);
       while (usedNames.has(base)) base = `${base}-${s.id.slice(0, 4)}`;
       usedNames.add(base);
       folder.file(`${base}.txt`, s.content);
@@ -116,7 +116,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
 
   const body = await zip.generateAsync({ type: "uint8array" });
-  const name = `${client.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-")}-diagnosis-v${version.number}.zip`;
+  const name = `${exportSlug(client.name)}-diagnosis-v${version.number}.zip`;
   return new Response(body as unknown as BodyInit, {
     headers: { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${name}"` },
   });

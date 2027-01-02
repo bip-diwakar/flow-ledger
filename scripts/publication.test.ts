@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fixture from "../demo/fixtures/diagnosis.v2.json";
 import { EnrichedDiagnosis } from "../src/lib/schema";
-import { accountLabels, publishedDiagnosis, reportDate, resolutionText } from "../src/lib/snapshot";
+import { accountLabels, exportSlug, publishedDiagnosis, reportDate, resolutionText } from "../src/lib/snapshot";
 import { diff } from "../src/lib/versionDiff";
 import { buildDiagnosisPdf } from "../src/lib/pdfReport";
 
@@ -77,4 +77,11 @@ test("role-attributed account labels replace generic Said vs. Done wording in re
   assert.match(pdf, /3\. Conflicting Accounts/);
   assert.match(pdf, /Owner:/);
   assert.doesNotMatch(pdf, /Said vs\. Done/i);
+});
+
+test("exportSlug preserves Latin accents and strips unsafe filename characters", () => {
+  assert.equal(exportSlug("São João & Filhos"), "Sao-Joao-Filhos");
+  assert.equal(exportSlug("../secret\r\nname"), "secret-name");
+  assert.equal(exportSlug("   ///   "), "diagnosis");
+  assert.equal(exportSlug("///", "src_1"), "src_1");
 });
