@@ -506,7 +506,13 @@ function StatusCard({ data, onAdd, onDiscuss }: { data: WorkspaceData; onAdd: ()
   const params = useSearchParams();
   const failed = params.get("failed");
   const showing = data.showing;
-  const review = showing && conflictReview(data.history, showing.number, showing.diagnosis.contradictions.length);
+  const review = showing && conflictReview(
+    data.history,
+    showing.number,
+    showing.diagnosis.contradictions.length,
+    showing.diagnosis.contradictions.map(c => c.topic),
+    showing.changes.contradictionsRemoved,
+  );
   const latest = Math.max(0, ...data.history.map(v => v.number));
   const pendingNotes = data.sources.filter(s => s.origin === "client_note" && (!showing || showing.number === latest) && !showing?.sourceIds.includes(s.id));
   const conflict = showing?.diagnosis.contradictions.find(c => !c.resolutionStatus || c.resolutionStatus === "open");
@@ -558,7 +564,9 @@ function StatusCard({ data, onAdd, onDiscuss }: { data: WorkspaceData; onAdd: ()
             <p className="text-[15px] font-semibold">Version {showing.number} is a draft</p>
             <p className="text-[13px] text-muted">{conflict ? <button className="text-action underline" onClick={() => onDiscuss(conflict.id)}>Investigate: {conflict.topic}</button> : "Review the evidence, then approve to share."}</p>
             {review && <p role="status" className="mt-1 text-sm text-amber-900">
-              Conflicts fell from {review.count} to {showing.diagnosis.contradictions.length}. Check whether the missing ones were resolved.{" "}
+              {review.replaced
+                ? `Prior conflicts changed since v${review.version}${review.droppedTopics.length ? ` (no longer listed: ${review.droppedTopics.join(", ")})` : ""}. Check whether they were resolved.`
+                : `Conflicts fell from ${review.count} to ${showing.diagnosis.contradictions.length}${review.droppedTopics.length ? ` (missing: ${review.droppedTopics.join(", ")})` : ""}. Check whether the missing ones were resolved.`}{" "}
               <a className="font-semibold underline" href={review.href}>Review v{review.version}</a>
             </p>}
             <p className="text-sm text-amber-800">{showing.diagnosis.process.steps.some(s => !s.evidence.some(e => e.verified)) && "Some steps lack verified evidence. They will be shared as assumptions with follow-up questions."}</p>
