@@ -24,6 +24,7 @@ import { clientFacingAnalysisError } from "@/lib/analysisError";
 import { formatWhen, problemTypeLabel } from "@/lib/labels";
 import type { WorkspaceData } from "@/lib/loadWorkspace";
 import type { EnrichedContradiction, EnrichedProblem, EnrichedStep, EnrichedDiagnosis } from "@/lib/schema";
+import { accountLabels } from "@/lib/snapshot";
 import { categoryMeta, levelWord, roleColor, toolName } from "@/lib/ui";
 
 import { Overview, WorkspaceTabs, startingTab, conflictReview, type Tab } from "./WorkspaceTabs";
@@ -793,8 +794,7 @@ function ContradictionSheet({ item, onMap, versionId, ...q }: SheetCommon & { it
   };
   const currentStatus = statusLabel[item.resolutionStatus ?? "open"] ?? statusLabel.open;
 
-  const rolesA = [...new Set(item.statementA.evidence.map((e) => e.speakerRole ?? "Data"))].join(" · ") || "First account";
-  const rolesB = [...new Set(item.statementB.evidence.map((e) => e.speakerRole ?? "Data"))].join(" · ") || "Second account";
+  const [rolesA, rolesB] = accountLabels(item);
 
   return (
     <Frame title="Conflicting accounts" onClose={q.onClose}>

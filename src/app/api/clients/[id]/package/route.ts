@@ -1,4 +1,4 @@
-import { resolutionText, reportDate, publishedDiagnosis, snapshotSources } from "@/lib/snapshot";
+import { accountLabels, resolutionText, reportDate, publishedDiagnosis, snapshotSources } from "@/lib/snapshot";
 import JSZip from "jszip";
 import { prisma } from "@/lib/db";
 import { buildDiagnosisPdf } from "@/lib/pdfReport";
@@ -68,7 +68,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
   md.push("## Conflicting accounts", "");
   for (const c of d.contradictions) {
-    md.push(`### ${c.topic}`, "", `- **First account:** ${c.statementA.claim}`, `- **Second account:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
+    const [labelA, labelB] = accountLabels(c);
+    md.push(`### ${c.topic}`, "", `- **${labelA}:** ${c.statementA.claim}`, `- **${labelB}:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
   }
   md.push("## Process steps", "");
   const roleOf = new Map(d.actors.map((a) => [a.id, a.role]));

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { editFinding } from "@/app/actions";
 import { Icon } from "@/components/Icon";
 import { categoryColor, metrics, series, severityColor } from "@/lib/metrics";
+import { accountLabels } from "@/lib/snapshot";
 import type { EnrichedContradiction, EnrichedDiagnosis, EnrichedProblem } from "@/lib/schema";
 import { categoryMeta, roleColor } from "@/lib/ui";
 
@@ -279,8 +280,7 @@ export function Dashboard({
         ) : (
           <div className="grid gap-3">
             {diagnosis.contradictions.map((c) => {
-              const rolesA = [...new Set(c.statementA.evidence.map((e) => e.speakerRole ?? "Data"))];
-              const rolesB = [...new Set(c.statementB.evidence.map((e) => e.speakerRole ?? "Data"))];
+              const [labelA, labelB] = accountLabels(c);
               return (
                 <button key={c.id} type="button" onClick={() => onContradiction(c)} className="rounded-xl border border-black/[0.06] p-3 text-left transition hover:border-black/15 hover:bg-[#F8F6F1]">
                   <div className="flex items-center justify-between gap-2">
@@ -292,11 +292,11 @@ export function Dashboard({
                   </div>
                   <span className="mt-3 grid overflow-hidden rounded-lg border border-line text-sm sm:grid-cols-2">
                     <span className="bg-canvas p-3">
-                      <span className="eyebrow mb-1 block text-charcoal">{rolesA.join(" · ") || "First account"}</span>
+                      <span className="eyebrow mb-1 block text-charcoal">{labelA}</span>
                       {c.statementA.claim}
                     </span>
                     <span className="border-t border-line bg-wash p-3 sm:border-t-0 sm:border-l">
-                      <span className="eyebrow mb-1 block text-action">{rolesB.join(" · ") || "Second account"}</span>
+                      <span className="eyebrow mb-1 block text-action">{labelB}</span>
                       {c.statementB.claim}
                     </span>
                   </span>

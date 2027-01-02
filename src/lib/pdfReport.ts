@@ -1,4 +1,4 @@
-import { reportDate, resolutionText } from "./snapshot";
+import { accountLabels, reportDate, resolutionText } from "./snapshot";
 import type { EnrichedDiagnosis } from "@/lib/schema";
 import { categoryMeta, toolName } from "@/lib/ui";
 
@@ -179,8 +179,9 @@ export function buildDiagnosisPdf(input: {
   } else {
     for (const c of diagnosis.contradictions) {
       ensureSpace(64);
+      const [labelA, labelB] = accountLabels(c);
       writeParagraph(`${c.topic} [${c.severity.toUpperCase()} IMPACT]`, { size: 11, bold: true, gapAfter: 3 });
-      writeParagraph(`First account: ${c.statementA.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
+      writeParagraph(`${labelA}: ${c.statementA.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
       for (const e of c.statementA.evidence.filter(e => e.verified).slice(0, 2)) {
         writeParagraph(`"${e.quote}" - ${e.speakerRole ?? "Data"} (${e.location})`, {
           size: 8.6,
@@ -189,7 +190,7 @@ export function buildDiagnosisPdf(input: {
           gapAfter: 2,
         });
       }
-      writeParagraph(`Second account: ${c.statementB.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
+      writeParagraph(`${labelB}: ${c.statementB.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
       for (const e of c.statementB.evidence.filter(e => e.verified).slice(0, 2)) {
         writeParagraph(`"${e.quote}" - ${e.speakerRole ?? "Data"} (${e.location})`, {
           size: 8.6,
