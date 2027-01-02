@@ -81,6 +81,17 @@ export function resolutionText(c: EnrichedDiagnosis["contradictions"][number]) {
   return [label, c.resolutionNote, status === "open" ? c.questionToResolve : null].filter(Boolean).join(" · ");
 }
 
+export function accountLabels(c: {
+  statementA: { evidence: { speakerRole: string | null }[] };
+  statementB: { evidence: { speakerRole: string | null }[] };
+}): [string, string] {
+  const label = (items: { speakerRole: string | null }[], fallback: string) => {
+    const roles = [...new Set(items.map(e => e.speakerRole?.trim() || "Data"))];
+    return roles.length ? roles.join(" · ") : fallback;
+  };
+  return [label(c.statementA.evidence, "First account"), label(c.statementB.evidence, "Second account")];
+}
+
 export function reportDate(v: { status: string; createdAt: Date; approvedAt?: Date | null }) {
   const date = v.status === "approved" ? v.approvedAt : v.createdAt;
   return date?.toISOString().slice(0, 10) ?? "Approval date unavailable";
