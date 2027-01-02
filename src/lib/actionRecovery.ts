@@ -143,3 +143,70 @@ export function recoverLoops(steps: Diagnosis["process"]["steps"]): Diagnosis["p
   }
   return loops;
 }
+
+const strongFriction = /\b(missing|incomplete|em falta|doesn't match|mismatch|wrong|again|re-?measure|wait\w*|delay\w*|by hand|manual\w*)\b/i;
+
+// When a small local model omits priorities entirely despite explicit cited friction,
+// recover up to two evidence-backed review candidates without overriding model findings.
+export function recoverProblems(
+  steps: Diagnosis["process"]["steps"],
+  flows: Diagnosis["process"]["flows"],
+  existing: Diagnosis["problems"],
+): Diagnosis["problems"] {
+  if (existing.length > 0) return existing;
+  const loopSources = new Set(flows.filter(f => f.isLoopBack).map(f => f.from));
+  const candidates = steps
+    .filter(step => step.evidence.length > 0 && (loopSources.has(step.id) || strongFriction.test(step.evidence[0].quote)))
+    .sort((a, b) => Number(loopSources.has(b.id)) - Number(loopSources.has(a.id)));
+
+  const recovered: Diagnosis["problems"] = [];
+  const seenLocations = new Set<string>();
+  for (const step of candidates) {
+    if (recovered.length >= 2) break;
+    const ev = step.evidence[0];
+    const locKey = `${ev.sourceId}:${ev.location}`;
+    if (seenLocations.has(locKey)) continue;
+    seenLocations.add(locKey);
+    const isRework = loopSources.has(step.id) || reworkSignal.test(ev.quote);
+    const isMissing = /\b(missing|incomplete|em falta|doesn't match|mismatch)\b/i.test(ev.quote);
+    const isManual = /\b(by hand|manual\w*)\b/i.test(ev.quote);
+    const type: Diagnosis["problems"][number]["type"] = isRework
+      ? "rework_loop"
+      : isMissing
+      ? "missing_information"
+      : isManual
+      ? "repetitive_task"
+      : "bottleneck";
+    const category: Diagnosis["problems"][number]["recommendation"]["category"] =
+      isRework || isMissing || isManual || step.tool === "paper" || step.tool === "whatsapp"
+        ? "digitise_first"
+        : "existing_tool";
+    const actionPhrase = step.label.toLowerCase();
+    const title = isRework
+      ? `Rework during ${actionPhrase}`
+      : isMissing
+      ? `Missing details affecting ${actionPhrase}`
+      : `Manual delay at ${actionPhrase}`;
+    const suggestedSolution = isRework || isMissing
+      ? `Capture complete inputs before ${actionPhrase} to prevent rework and delays.`
+      : `Standardize a shared digital handoff for ${actionPhrase} to reduce manual effort.`;
+    recovered.push({
+      id: `local_recovered_problem_${recovered.length + 1}`,
+      title: title.slice(0, 120),
+      description: `Cited workflow friction linked to "${step.label}".`,
+      type,
+      relatedStepIds: [step.id],
+      frequency: "unknown",
+      timeImpact: isRework ? "high" : "medium",
+      mentionedByRoles: ev.speakerRole ? [ev.speakerRole] : [],
+      evidence: [ev],
+      recommendation: {
+        category,
+        suggestedSolution,
+        rationale: "Recovered from cited friction for consultant review.",
+        effort: "medium",
+      },
+    });
+  }
+  return recovered;
+}

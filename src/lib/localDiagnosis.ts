@@ -1,4 +1,4 @@
-import { recoverActions, recoverLoops } from "./actionRecovery";
+import { recoverActions, recoverLoops, recoverProblems } from "./actionRecovery";
 import { assertConnected } from "./snapshot";
 import { z } from "zod";
 import { runStructured } from "@/lib/ai";
@@ -134,6 +134,25 @@ export async function makeLocalDiagnosis(
   ];
   assertConnected({ steps, flows });
 
+  const modelProblems: Diagnosis["problems"] = outline.problems.flatMap((item, i) => {
+    const quotes = evidence(item.line);
+    if (!quotes.length || !friction.test(quotes[0].quote) || item.proposedImprovement.trim().split(/\s+/).length < 3 ||
+      !overlaps(item.title + " " + item.proposedImprovement, quotes[0].quote)) return [];
+    return [{
+      id: `local_problem_${i + 1}`,
+      title: item.title,
+      description: item.title,
+      type: "other",
+      relatedStepIds: relatedSteps(quotes),
+      frequency: "unknown",
+      timeImpact: "unknown",
+      mentionedByRoles: quotes[0].speakerRole ? [quotes[0].speakerRole] : [],
+      evidence: quotes,
+      recommendation: { category: /\b(missing|incomplete|em falta)\b/i.test(quotes[0].quote) ? "digitise_first" : item.category, suggestedSolution: item.proposedImprovement, rationale: "Based on the linked evidence.", effort: "medium" },
+    }];
+  });
+  const problems = recoverProblems(steps, flows, modelProblems);
+
   return {
     summary: outline.summary,
     actors,
@@ -159,23 +178,7 @@ export async function makeLocalDiagnosis(
         questionToResolve: item.question,
       }];
     }),
-    problems: outline.problems.flatMap((item, i) => {
-      const quotes = evidence(item.line);
-      if (!quotes.length || !friction.test(quotes[0].quote) || item.proposedImprovement.trim().split(/\s+/).length < 3 ||
-        !overlaps(item.title + " " + item.proposedImprovement, quotes[0].quote)) return [];
-      return [{
-        id: `local_problem_${i + 1}`,
-        title: item.title,
-        description: item.title,
-        type: "other",
-        relatedStepIds: relatedSteps(quotes),
-        frequency: "unknown",
-        timeImpact: "unknown",
-        mentionedByRoles: quotes[0].speakerRole ? [quotes[0].speakerRole] : [],
-        evidence: quotes,
-        recommendation: { category: /\b(missing|incomplete|em falta)\b/i.test(quotes[0].quote) ? "digitise_first" : item.category, suggestedSolution: item.proposedImprovement, rationale: "Based on the linked evidence.", effort: "medium" },
-      }];
-    }),
+    problems,
     assumptions,
   };
 }
