@@ -32,6 +32,13 @@ Both runs used `qwen3-vl:2b-instruct`. [Revised scores](../scripts/eval/revised.
 
 The [scorer](../scripts/eval/score.ts) checks predefined phrases and evidence locations. It cannot judge full meaning, actor assignment or chronology. Unmatched pairs require review. The revised pipeline surfaced the rare certificate record but missed much of the carpentry workflow. It found 3/9 expected carpentry steps and 2/3 disagreements. Human review remains essential.
 
+## Subsequent offline hardening
+
+- **Conflict-change and pre-approval review:** `versionDiff` now names removed disagreement topics, `conflictReview` flags replaced conflict sets even when the total count stays unchanged, and `approvalReadiness` summarizes unverified steps, open conflicts, prior regressions and assumptions directly on consultant drafts.
+- **Grounded rework-loop and bottleneck recovery:** `actionRecovery` links cited repeat actions back to earlier matching steps with `isLoopBack: true` while preserving graph connectivity (`assertConnected`), prevents rework steps from being deduplicated against initial passes, and recovers up to two evidence-cited review priorities when a small local model returns none.
+- **Held-out unseen clinic evaluation:** `scripts/eval/unseen.ts`, `scripts/unseen-eval.test.ts` and `scripts/eval/unseen-check.ts` validate evidence sampling, instruction filtering, wait-time conflict pairing, rework-loop recovery and grounded priorities on a synthetic dental-clinic intake workflow outside the carpentry and bike-repair cases.
+- **Report attribution, export safety and CI:** printable, PDF and Markdown reports use role-attributed account labels (`accountLabels`) and Flow Ledger terminology consistently, export filenames normalize accents and strip unsafe characters (`exportSlug`), and `.github/workflows/ci.yml` runs the full offline suite, typecheck, lint and build on push and pull requests.
+
 ## Performance and interface checks
 
 In a focused benchmark, checking 40 quotes against 10,000 synthetic spreadsheet rows took a median 155.8 ms before per-diagnosis caching and 16.6 ms after it. Five timed samples per implementation returned identical matches. This measures citation lookup only. [Regression tests](../scripts/performance.test.ts) cover location precedence, source isolation and split quotes.
@@ -60,7 +67,7 @@ The release was exercised in a separate Mac test directory using Chrome, a dispo
 
 A refresh could report an interrupted analysis after 20 seconds even though the draft was saved. The release now uses the database start time and a conditional update for abandoned jobs. The Mac default unloads the model after each turn to reduce memory pressure. Slow responses can still occur.
 
-In one run the model produced eight cited steps in 37 seconds but missed all three previous conflicts. It also suggested measuring from a photo. That advice needs human review. The draft review now flags a lower conflict count and links to the previous version. The warning cannot detect a different set of conflicts with the same count. The approval in this test exercised publishing on synthetic data only.
+In one run the model produced eight cited steps in 37 seconds but missed all three previous conflicts. It also suggested measuring from a photo. That advice needs human review. The draft review now flags both a lower conflict count and replaced conflict topics compared with the previous version, linking directly to the prior conflicts tab. The approval in this test exercised publishing on synthetic data only.
 
 The final clean-install run started Docker Desktop, installed locked dependencies and generated v3 in 40 seconds. The model reported one conflict compared with three in the prior version, with eight cited steps and two priorities. The lower-count warning appeared before approval. Both chat routes streamed live replies. The client and consultant archives passed integrity and content checks again.
 

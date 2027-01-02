@@ -28,7 +28,7 @@ After [starting the app](#start-on-a-mac), open [Oak & Joint Carpentry](http://1
 | Review | [Citation matching](src/lib/lines.ts) locates quotes in the named source. [Version comparison](src/lib/versionDiff.ts) records changes. [Review checks](src/lib/review.ts) prevent stale edits from overwriting newer work. |
 | Deliver | [Snapshot filtering](src/lib/snapshot.ts) scopes published evidence. A consultant can share an approved report, export diagrams and files, or prepare a [development brief](src/lib/handoff.ts). |
 
-**Prototype limits.** The prepared map illustrates branches and rework. The small local model generates a linear draft. In five synthetic runs, the revised pipeline matched 22 of 28 expected step-and-source pairs, including only 3 of 9 for the carpentry case. A matched quote still needs interpretation. [Results, trade-offs and reproduction steps](docs/Verification.md)
+**Prototype limits.** The prepared map illustrates branches and rework. Local drafts start from a small model outline and add source-linked action, rework-loop and bottleneck recovery where cited. In five measured synthetic runs with action recovery, the pipeline matched 25 of 28 expected step-and-source pairs, including 6 of 9 for the carpentry case (up from 22/28 and 3/9 earlier). A matched quote still needs human interpretation. [Measured benchmark](docs/Benchmark.md) · [Results, trade-offs and reproduction steps](docs/Verification.md)
 
 ## Start on a Mac
 
@@ -99,7 +99,8 @@ Flow Ledger is a local edition of **Said & Done**, originally built by Team A1 f
 
 Use Node 22.13+ and run `npm ci` in a fresh checkout. No database, credentials or application server required.
 
-- `npm run eval` runs offline scoring, simulated transport failures and publication tests. The client Q&A test intercepts the model request and checks that two synthetic tokens select separate approved summaries. Private consultant chat, transcript text and internal resolution notes must stay outside the prompt and guided reply. An invalid token must return 404. This tests route logic with simulated storage and transport, not production access controls.
+- `npm run eval` runs offline scoring, simulated transport failures, publication checks and a held-out synthetic clinic intake domain (`scripts/eval/unseen.ts`). The client Q&A test intercepts the model request and checks that two synthetic tokens select separate approved summaries. Private consultant chat, transcript text and internal resolution notes must stay outside the prompt and guided reply. An invalid token must return 404. This tests route logic with simulated storage and transport, not production access controls.
+- `.github/workflows/ci.yml` runs `npm test`, `npm run eval`, Next type generation, `tsc --noEmit`, `eslint` and `next build` on every push to `main` and pull request.
 - For the measured configuration use Node 22.22.2, Ollama 0.40.21 and a locally installed `qwen3-vl:2b-instruct` on loopback port 11434. Compare the digest against the report. With Ollama running, use `npm run --silent eval -- live > benchmark-local.md`. Test logs go to stderr. Keep the generated report local. For JSON lines use `bash scripts/eval/check.sh live` instead. Each live invocation performs five sequential diagnoses. No automatic downloads. A failed test or incomplete run exits nonzero. Quality scores are observations, not pass thresholds.
 - Oak is the development example. The synthetic bike repair cases test incomplete intake, a new opposing account, duplicate documents, an instruction embedded in a 600-line stress case and a repeat of the update. The two updates use the same intake diagnosis. Keep reference labels in `scripts/eval/score.ts` out of model prompts. Repeated observations are correlated.
 
