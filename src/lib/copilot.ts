@@ -294,7 +294,7 @@ Your job:
       ),
       "Contradictions:",
       ...d.contradictions.map(
-        (c) => `- [${c.id}] ${c.topic} (${c.severity}, ${c.resolutionStatus ?? "open"}): Said "${c.statementA.claim}" vs Done "${c.statementB.claim}". ${c.resolutionNote ?? ""}`,
+        (c) => `- [${c.id}] ${c.topic} (${c.severity}, ${c.resolutionStatus ?? "open"}): First account "${c.statementA.claim}" vs Second account "${c.statementB.claim}". ${c.resolutionNote ?? ""}`,
       ),
       "Assumptions:",
       ...d.assumptions.map((a) => `- [${a.id}] ${a.statement} -> Ask: ${a.questionForNextInterview}`),
@@ -416,7 +416,7 @@ export function localCopilotFallback(input: {
     ].slice(0, 5);
     return {
       reply: qs.length
-        ? `Here are the highest-value follow-up questions for ${input.clientName}, based on ${d.contradictions.length} Said vs. Done gap${d.contradictions.length === 1 ? "" : "s"} and ${d.assumptions.length} open assumption${d.assumptions.length === 1 ? "" : "s"}.`
+        ? `Here are the highest-value follow-up questions for ${input.clientName}, based on ${d.contradictions.length} conflicting account${d.contradictions.length === 1 ? "" : "s"} and ${d.assumptions.length} open assumption${d.assumptions.length === 1 ? "" : "s"}.`
         : `Your diagnosis covers ${d.process.steps.length} steps across ${d.actors.length} roles. Focus the next interview on confirming wait times and exception handling.`,
       followUpQuestions: qs.length
         ? qs
@@ -430,7 +430,7 @@ export function localCopilotFallback(input: {
 
   if (lower.includes("blind") || lower.includes("missing") || lower.includes("gap")) {
     const notes: string[] = [];
-    if (unresolved.length) notes.push(`${unresolved.length} unresolved Said vs. Done conflict(s)`);
+    if (unresolved.length) notes.push(`${unresolved.length} unresolved conflicting account(s)`);
     if (d.assumptions.length) notes.push(`${d.assumptions.length} unconfirmed assumption(s)`);
     if (unverifiedSteps.length) notes.push(`${unverifiedSteps.length} step(s) with no direct quote yet (${unverifiedSteps.slice(0, 2).map((s) => s.label).join(", ")})`);
     return {
@@ -476,7 +476,7 @@ export function localCopilotFallback(input: {
   }
 
   return {
-    reply: `${input.clientName} currently has ${d.process.steps.length} mapped steps, ${d.contradictions.length} Said vs. Done conflict(s), and ${d.problems.length} ranked problem(s). Top priority is #1 "${topProblem?.title ?? "N/A"}" — recommended: ${topProblem?.recommendation.suggestedSolution ?? "review diagnosis"}. (Guided mode: live AI is unavailable.)`,
+    reply: `${input.clientName} currently has ${d.process.steps.length} mapped steps, ${d.contradictions.length} conflicting account(s), and ${d.problems.length} ranked problem(s). Top priority is #1 "${topProblem?.title ?? "N/A"}" — recommended: ${topProblem?.recommendation.suggestedSolution ?? "review diagnosis"}. (Guided mode: live AI is unavailable.)`,
     followUpQuestions: unresolved.slice(0, 2).map((c) => c.questionToResolve),
     proposedEdits: [],
   };

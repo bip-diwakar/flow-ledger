@@ -793,8 +793,11 @@ function ContradictionSheet({ item, onMap, versionId, ...q }: SheetCommon & { it
   };
   const currentStatus = statusLabel[item.resolutionStatus ?? "open"] ?? statusLabel.open;
 
+  const rolesA = [...new Set(item.statementA.evidence.map((e) => e.speakerRole ?? "Data"))].join(" · ") || "First account";
+  const rolesB = [...new Set(item.statementB.evidence.map((e) => e.speakerRole ?? "Data"))].join(" · ") || "Second account";
+
   return (
-    <Frame title="Said vs. Done" onClose={q.onClose}>
+    <Frame title="Conflicting accounts" onClose={q.onClose}>
       <div className="mt-5 px-1">
         <div className="flex flex-wrap items-center gap-2">
           <Pill color={item.severity === "high" ? "#A5362C" : item.severity === "medium" ? "#895315" : "#635F58"}>
@@ -804,11 +807,11 @@ function ContradictionSheet({ item, onMap, versionId, ...q }: SheetCommon & { it
         </div>
         <h2 className="mt-2 text-[24px] font-bold leading-tight tracking-tight">{item.topic}</h2>
       </div>
-      <div className="grid gap-3 md:grid-cols-2"><Block label="Said">
+      <div className="grid gap-3 md:grid-cols-2"><Block label={rolesA}>
         <p className="mb-3 text-[17px] font-semibold leading-snug">{item.statementA.claim}</p>
         <Quotes list={item.statementA.evidence} {...q} />
       </Block>
-      <Block label="Done">
+      <Block label={rolesB}>
         <p className="mb-3 text-[17px] font-semibold leading-snug">{item.statementB.claim}</p>
         <Quotes list={item.statementB.evidence} {...q} />
       </Block>

@@ -238,7 +238,7 @@ export function ClientSimpleView({
         </div>
       </section>
 
-      {/* 4. Where accounts disagreed (Said vs. Done) */}
+      {/* 4. Where accounts disagreed (Conflicting accounts) */}
       {diagnosis.contradictions.length > 0 ? (
         <section className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.06] sm:p-6">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">Step 3 of 3</p>

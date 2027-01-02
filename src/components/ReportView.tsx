@@ -86,18 +86,18 @@ export function ReportView({ data }: { data: WorkspaceData }) {
         </section>
 
         <section>
-          <h2 className="text-[18px] font-bold">Said vs. done</h2>
+          <h2 className="text-[18px] font-bold">Conflicting accounts</h2>
           <div className="mt-3 space-y-4">
             {d.contradictions.map((c) => (
               <article key={c.id} className="break-inside-avoid rounded-xl bg-white p-4 ring-1 ring-black/[0.06]">
                 <h3 className="text-[16px] font-semibold">{c.topic}</h3>
                 <p>{resolutionText(c)}</p>
                 <p className="mt-1 text-[14px]">
-                  <span className="font-semibold">Said: </span>
+                  <span className="font-semibold">First account: </span>
                   {c.statementA.claim}
                 </p>
                 <p className="text-[14px]">
-                  <span className="font-semibold">Done: </span>
+                  <span className="font-semibold">Second account: </span>
                   {c.statementB.claim}
                 </p>
                 <p className="mt-1 text-[14px] text-charcoal">{c.whyItMatters}</p>

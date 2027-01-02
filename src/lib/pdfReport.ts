@@ -136,7 +136,7 @@ export function buildDiagnosisPdf(input: {
   writeHeading("1. Executive Summary");
   writeParagraph(diagnosis.summary, { size: 10.5, gapAfter: 8 });
   writeParagraph(
-    `Scope mapped: ${diagnosis.process.steps.length} process steps across ${diagnosis.actors.length} roles  |  ${diagnosis.contradictions.length} Said vs. Done contradictions  |  ${diagnosis.problems.length} ranked opportunities`,
+    `Scope mapped: ${diagnosis.process.steps.length} process steps across ${diagnosis.actors.length} roles  |  ${diagnosis.contradictions.length} conflicting accounts  |  ${diagnosis.problems.length} ranked opportunities`,
     { size: 9, rgb: [0.322, 0.376, 0.427], gapAfter: 8 },
   );
 
@@ -172,15 +172,15 @@ export function buildDiagnosisPdf(input: {
     y -= 6;
   }
 
-  // 3. Said vs. Done Contradictions
-  writeHeading("3. Said vs. Done (Conflicting Accounts)");
+  // 3. Conflicting Accounts
+  writeHeading("3. Conflicting Accounts");
   if (!diagnosis.contradictions.length) {
     writeParagraph("No conflicting accounts identified in this version.", { size: 10, rgb: [0.322, 0.376, 0.427] });
   } else {
     for (const c of diagnosis.contradictions) {
       ensureSpace(64);
       writeParagraph(`${c.topic} [${c.severity.toUpperCase()} IMPACT]`, { size: 11, bold: true, gapAfter: 3 });
-      writeParagraph(`Said: ${c.statementA.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
+      writeParagraph(`First account: ${c.statementA.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
       for (const e of c.statementA.evidence.filter(e => e.verified).slice(0, 2)) {
         writeParagraph(`"${e.quote}" - ${e.speakerRole ?? "Data"} (${e.location})`, {
           size: 8.6,
@@ -189,7 +189,7 @@ export function buildDiagnosisPdf(input: {
           gapAfter: 2,
         });
       }
-      writeParagraph(`Done: ${c.statementB.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
+      writeParagraph(`Second account: ${c.statementB.claim}`, { size: 9.6, indent: 8, gapAfter: 2 });
       for (const e of c.statementB.evidence.filter(e => e.verified).slice(0, 2)) {
         writeParagraph(`"${e.quote}" - ${e.speakerRole ?? "Data"} (${e.location})`, {
           size: 8.6,

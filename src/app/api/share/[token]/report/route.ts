@@ -67,9 +67,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
       "",
     );
   }
-  md.push("## Said vs. done", "");
+  md.push("## Conflicting accounts", "");
   for (const c of d.contradictions) {
-    md.push(`### ${c.topic}`, "", `- **Said:** ${c.statementA.claim}`, `- **Done:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
+    md.push(`### ${c.topic}`, "", `- **First account:** ${c.statementA.claim}`, `- **Second account:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
   }
 
   const zip = new JSZip();

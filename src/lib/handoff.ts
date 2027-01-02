@@ -124,7 +124,7 @@ export function buildBrief(h: NonNullable<Awaited<ReturnType<typeof loadHandoff>
 
   if (d.contradictions.length) {
     out.push("## Where accounts disagree (design for the real process, not the stated one)", "");
-    for (const c of d.contradictions) out.push(`- **${c.topic}**: said "${c.statementA.claim}", but done: "${c.statementB.claim}". ${c.whyItMatters} ${resolutionText(c)}`);
+    for (const c of d.contradictions) out.push(`- **${c.topic}**: first account "${c.statementA.claim}", vs. second account "${c.statementB.claim}". ${c.whyItMatters} ${resolutionText(c)}`);
     out.push("");
   }
 

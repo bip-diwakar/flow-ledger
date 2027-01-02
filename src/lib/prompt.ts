@@ -18,7 +18,7 @@ PROCESS MAP
 - Flows connect step ids. Mark a flow isLoopBack=true when work is sent back to an earlier step (rework). Give decision branches a short label.
 - Keep the main process short: about 6 to 12 steps.
 
-SAID VS. DONE (contradictions)
+CONFLICTING ACCOUNTS (contradictions)
 - A contradiction is when two sources describe the same thing differently: timing, who does a step, whether a step happens, which tool is used, what the rule is. Spreadsheet rows count as a source.
 - statementA is what one account says (usually the more optimistic or official one), statementB is what other people or the data show. Each side needs at least one quote.
 - Do not invent contradictions. If accounts only differ in detail, leave them out. With only one source there are usually none. At most 4.

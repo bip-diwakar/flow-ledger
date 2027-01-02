@@ -66,9 +66,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (p.indicator) md.push(`**Measure:** ${p.indicator.name}${p.indicator.today ? ` (today: ${p.indicator.today})` : ""}`, "");
     for (const e of p.evidence) md.push(`> "${e.quote}" (${e.speakerRole ?? "data"}, ${e.location})`, "");
   }
-  md.push("## Said vs. done", "");
+  md.push("## Conflicting accounts", "");
   for (const c of d.contradictions) {
-    md.push(`### ${c.topic}`, "", `- **Said:** ${c.statementA.claim}`, `- **Done:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
+    md.push(`### ${c.topic}`, "", `- **First account:** ${c.statementA.claim}`, `- **Second account:** ${c.statementB.claim}`, "", c.whyItMatters, "", resolutionText(c), "");
   }
   md.push("## Process steps", "");
   const roleOf = new Map(d.actors.map((a) => [a.id, a.role]));
