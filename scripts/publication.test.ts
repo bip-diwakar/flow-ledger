@@ -21,6 +21,10 @@ test("history recognizes routing, same-ID topic and resolution edits", () => {
   const resolved = structuredClone(next);
   resolved.contradictions[0].resolutionStatus = "both_true";
   assert.match(diff(next, resolved).lines.join(" "), /Updated exception/);
+  const trimmed = structuredClone(next);
+  const removedTopic = trimmed.contradictions[0].topic;
+  trimmed.contradictions = trimmed.contradictions.slice(1);
+  assert.match(diff(next, trimmed).lines.join(" "), new RegExp(removedTopic));
 });
 
 test("publish only snapshot quotes with verified locations, including claims copied from evidence", () => {

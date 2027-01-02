@@ -46,3 +46,17 @@ test("a draft with fewer conflicts links back to the prior evidence", () => {
   assert.equal(conflictReview([prior], 3, 3), null);
   assert.equal(conflictReview([], 1, 0), null);
 });
+
+test("replaced conflicts with the same count still trigger prior-version review", () => {
+  const prior = {
+    number: 2, href: "/clients/demo?version=2", current: false, preview: false,
+    lines: [], status: "approved", createdAt: "", triggeredBy: "", triggerTitle: null,
+    stats: { steps: 8, problems: 4, contradictions: 2, manual: 2, conflictTopics: ["Quote turnaround", "Discount approval"] },
+  };
+  const replaced = conflictReview([prior], 3, 2, ["Quote turnaround", "Delivery schedule"], ["c2"]);
+  assert.ok(replaced);
+  assert.equal(replaced.replaced, true);
+  assert.deepEqual(replaced.droppedTopics, ["Discount approval"]);
+  assert.equal(replaced.href, "/clients/demo?version=2&tab=conflicts");
+  assert.equal(conflictReview([prior], 3, 2, ["quote turnaround", "discount approval"], []), null);
+});
