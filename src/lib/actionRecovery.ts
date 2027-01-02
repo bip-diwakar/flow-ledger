@@ -100,3 +100,45 @@ export function recoverActions(lines:Row[], original:Action[]) {
   }
   return result;
 }
+
+const reworkSignal = /\b(again|re-?measure\w*|re-?check\w*|re-?scan\w*|re-?verify|re-?do|rework|send\s+\w+\s+back|return(?:ed)?\s+to)\b/i;
+const genericLoopWords = new Set(["again","call","calls","send","sends","take","takes","make","makes","work","works","owner","client","customer","back","into","from","with","that","this","they","them","when","then","after","before"]);
+
+function loopStems(text: string) {
+  const normalized = text.toLowerCase().replace(/\bre-?(?=[a-z]{4,})/g, "");
+  return new Set(
+    (normalized.match(/\p{L}{4,}/gu) ?? [])
+      .map(w => w.replace(/(?:ing|ed|es|s)$/, ""))
+      .filter(w => w.length >= 4 && !genericLoopWords.has(w)),
+  );
+}
+
+// Recover explicit rework edges from cited repeat actions without disturbing the
+// forward spine. Every loop connects a later rework step to an earlier matching step.
+export function recoverLoops(steps: Diagnosis["process"]["steps"]): Diagnosis["process"]["flows"] {
+  const loops: Diagnosis["process"]["flows"] = [];
+  const seen = new Set<string>();
+  for (let i = 1; i < steps.length && loops.length < 3; i++) {
+    const step = steps[i];
+    const text = [step.label, ...step.evidence.map(e => e.quote)].join(" ");
+    if (!reworkSignal.test(text)) continue;
+    const stems = loopStems(step.label);
+    if (!stems.size) continue;
+    const target = steps.slice(0, i).find(earlier => {
+      const earlierStems = loopStems(earlier.label);
+      return [...stems].some(stem => earlierStems.has(stem));
+    });
+    if (!target) continue;
+    const key = `${step.id}->${target.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    loops.push({
+      id: `local_loop_${loops.length + 1}`,
+      from: step.id,
+      to: target.id,
+      label: "Rework",
+      isLoopBack: true,
+    });
+  }
+  return loops;
+}
