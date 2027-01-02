@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectEvidence } from "../src/lib/localEvidence";
-import { statements, directActions, triggers, milestones, recoverActions } from "../src/lib/actionRecovery";
+import { statements, directActions, triggers, milestones, recoverActions, recoverLoops } from "../src/lib/actionRecovery";
+import { assertConnected } from "../src/lib/snapshot";
+import type { Diagnosis } from "../src/lib/schema";
 
 function rows(content:string) {
   return selectEvidence([{id:"dispatch",title:"Interview",speakerRole:"Dispatcher",kind:"transcript",content}],null).lines;
@@ -52,4 +54,30 @@ test("repeat work keeps the stated contact and alternative without adding a seco
   assert.deepEqual(recoverActions(input,[compressed]),[old]);
   const different={...compressed,role:"Courier"};
   assert.deepEqual(recoverActions(input,[different]),[different]);
+});
+
+test("rework loop recovery links repeated tasks to earlier matching steps while keeping the graph connected", () => {
+  const step = (id: string, type: Diagnosis["process"]["steps"][number]["type"], label: string, quote = label): Diagnosis["process"]["steps"][number] => ({
+    id, type, label, description: label, actorId: "a1", tool: "paper", isManual: true, waitTime: null,
+    evidence: [{ sourceId: "s1", location: "L1", quote, speakerRole: "Worker" }],
+  });
+  const steps = [
+    step("s1", "start", "receive order"),
+    step("s2", "task", "take site measurements"),
+    step("s3", "task", "prepare quote"),
+    step("s4", "task", "go measure again"),
+    step("s5", "end", "deliver order"),
+  ];
+  const loops = recoverLoops(steps);
+  assert.equal(loops.length, 1);
+  assert.equal(loops[0].from, "s4");
+  assert.equal(loops[0].to, "s2");
+  assert.equal(loops[0].isLoopBack, true);
+  const flows = [
+    ...steps.slice(1).map((s, i) => ({ id: `f${i + 1}`, from: steps[i].id, to: s.id, label: null, isLoopBack: false })),
+    ...loops,
+  ];
+  assert.doesNotThrow(() => assertConnected({ steps, flows }));
+  // Unmatched repeat statements without a prior matching step produce no bogus loop.
+  assert.deepEqual(recoverLoops([step("x1", "start", "receive order"), step("x2", "end", "re-check inventory")]), []);
 });
