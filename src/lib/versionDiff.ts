@@ -44,7 +44,10 @@ export function diff(previous: EnrichedType | null, next: EnrichedType): ChangeS
     for (const c of modified(previous.contradictions,next.contradictions)) lines.push("Updated disagreement · "+c.topic);
     for (const p of modified(previous.problems,next.problems)) lines.push("Updated priority · "+p.title);
     if (modified(previous.assumptions,next.assumptions).length) lines.push("Open questions revised");
-    if (contradictionsRemoved.length) lines.push(`−${contradictionsRemoved.length} disagreements`);
+    if (contradictionsRemoved.length) {
+      const names = previous.contradictions.filter((c) => contradictionsRemoved.includes(c.id)).map((c) => c.topic);
+      lines.push(`−${names.length} disagreement${names.length > 1 ? "s" : ""}: ${names.join(", ")}`);
+    }
     if (problemsRemoved.length) lines.push(`−${problemsRemoved.length} problems`);
     if (assumptionsRemoved.length) lines.push(`−${assumptionsRemoved.length} open questions`);
     if (stepsAdded.length) lines.push(`+${stepsAdded.length} step${stepsAdded.length > 1 ? "s" : ""}`);

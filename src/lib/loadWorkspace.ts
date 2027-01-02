@@ -36,7 +36,7 @@ export type HistoryEntry = {
   current: boolean;
   preview: boolean;
   approvedBy?: string | null;
-  stats?: { steps: number; contradictions: number; problems: number; manual: number };
+  stats?: { steps: number; contradictions: number; problems: number; manual: number; conflictTopics?: string[] };
   delta?: { steps: number; contradictions: number; problems: number; rankChanges: number };
 };
 
@@ -115,6 +115,7 @@ function versionStats(diagnosisJson: string, changesJson: string) {
       contradictions: d.data.contradictions.length,
       problems: d.data.problems.length,
       manual: work.filter((s) => s.isManual).length,
+      conflictTopics: d.data.contradictions.map((item) => item.topic),
     },
     delta: c.success
       ? {

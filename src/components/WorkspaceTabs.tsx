@@ -10,10 +10,38 @@ export function startingTab(value: string | null, readOnly: boolean, hasReport: 
   return "map";
 }
 
-export function conflictReview(history: WorkspaceData["history"], number: number, count: number) {
+export type ConflictReviewNotice = {
+  href: string;
+  version: number;
+  count: number;
+  droppedTopics: string[];
+  replaced: boolean;
+};
+
+export function conflictReview(
+  history: WorkspaceData["history"],
+  number: number,
+  count: number,
+  currentTopics?: string[],
+  removedIds?: string[],
+): ConflictReviewNotice | null {
   const prior = history.find(v => v.number === number - 1);
-  if (!prior?.stats || prior.stats.contradictions <= count) return null;
-  return { href: prior.href + "&tab=conflicts", version: prior.number, count: prior.stats.contradictions };
+  if (!prior?.stats) return null;
+  const normalize = (t: string) => t.trim().toLowerCase();
+  const currentSet = currentTopics ? new Set(currentTopics.map(normalize)) : null;
+  const droppedTopics = currentSet && prior.stats.conflictTopics
+    ? prior.stats.conflictTopics.filter(topic => !currentSet.has(normalize(topic)))
+    : [];
+  const droppedByCount = prior.stats.contradictions > count;
+  const droppedByChange = droppedTopics.length > 0 || (removedIds?.length ?? 0) > 0;
+  if (!droppedByCount && !droppedByChange) return null;
+  return {
+    href: prior.href + "&tab=conflicts",
+    version: prior.number,
+    count: prior.stats.contradictions,
+    droppedTopics,
+    replaced: !droppedByCount && droppedByChange,
+  };
 }
 
 export function WorkspaceTabs({ data, tab, readOnly, select }: {
