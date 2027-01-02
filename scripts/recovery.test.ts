@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { selectEvidence } from "../src/lib/localEvidence";
-import { statements, directActions, triggers, milestones, recoverActions, recoverLoops } from "../src/lib/actionRecovery";
+import { statements, directActions, triggers, milestones, recoverActions, recoverLoops, recoverProblems } from "../src/lib/actionRecovery";
 import { assertConnected } from "../src/lib/snapshot";
 import type { Diagnosis } from "../src/lib/schema";
 
@@ -80,4 +80,29 @@ test("rework loop recovery links repeated tasks to earlier matching steps while 
   assert.doesNotThrow(() => assertConnected({ steps, flows }));
   // Unmatched repeat statements without a prior matching step produce no bogus loop.
   assert.deepEqual(recoverLoops([step("x1", "start", "receive order"), step("x2", "end", "re-check inventory")]), []);
+});
+
+test("grounded bottleneck recovery fills empty priorities without overriding model findings", () => {
+  const step = (id: string, label: string, quote: string): Diagnosis["process"]["steps"][number] => ({
+    id, type: "task", label, description: label, actorId: "a1", tool: "paper", isManual: true, waitTime: null,
+    evidence: [{ sourceId: "s1", location: "L4", quote, speakerRole: "Worker" }],
+  });
+  const calm = [step("s1", "log order", "I log the order in the system.")];
+  assert.deepEqual(recoverProblems(calm, [], []), []);
+
+  const rework = [
+    step("s1", "take measurements", "I take the measurements on paper."),
+    step("s2", "go measure again", "When dimensions are missing I go measure again."),
+  ];
+  const loops = recoverLoops(rework);
+  const recovered = recoverProblems(rework, loops, []);
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].type, "rework_loop");
+  assert.equal(recovered[0].recommendation.category, "digitise_first");
+  assert.equal(recovered[0].evidence[0].quote, "When dimensions are missing I go measure again.");
+  assert.match(recovered[0].recommendation.rationale, /consultant review/i);
+
+  // Never override existing model-returned problems.
+  const kept = recoverProblems(rework, loops, recovered);
+  assert.deepEqual(kept, recovered);
 });

@@ -48,6 +48,8 @@ test("a sparse carpentry outline recovers cited activities in one call and survi
   const loop=flows.find(f=>f.isLoopBack)!;
   assert.match(steps.find(s=>s.id===loop.from)!.label,/measure again/i);
   assert.match(steps.find(s=>s.id===loop.to)!.label,/measure/i);
+  assert.ok(metrics.fixes>=1,"expected grounded bottleneck recovery");
+  assert.deepEqual(metrics.fixesToReview,[]);
   const next=await makeLocalDiagnosis(name,sources,result);
   assert.deepEqual(next.process.steps.map(s=>s.id),steps.map(s=>s.id));
   const reduced=await makeLocalDiagnosis(name,sources.filter(s=>s.speakerRole!=="Workshop worker"),result);
