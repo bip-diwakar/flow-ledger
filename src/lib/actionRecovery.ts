@@ -63,6 +63,7 @@ function words(label:string) {
 }
 
 function covered(action:Action, other:Action) {
+  if (reworkSignal.test(action.label) !== reworkSignal.test(other.label)) return false;
   const target=words(action.label);
   const known=words(other.label);
   const matches=[...target].filter(w=>known.has(w)).length;
