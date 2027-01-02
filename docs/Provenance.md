@@ -15,4 +15,4 @@ The layout reference was the archived **Early prototype**, especially its worksp
 
 The muted orange accent is used for the logo, active tabs and framing. Darker orange is used for small action labels and filled controls for better contrast. Status text accompanies colour. System fonts avoid a remote font download.
 
-The original team receives credit for shared work. Grouping by release capability does not assign individual authorship. The internal npm package identifier stays aligned with the existing lockfile. No new license is asserted.
+The original team receives credit for shared work. Grouping by release capability does not assign individual authorship. No new license is asserted.
