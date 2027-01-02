@@ -15,8 +15,8 @@ esac
 server() {
   NODE_PATH="$PWD/node_modules/next/dist/compiled" node --conditions=react-server --import tsx "$@"
 }
-node --import tsx --test scripts/evaluation.test.ts >&2
-server --test scripts/eval/failures.ts scripts/eval/publication.ts scripts/eval/recovery.ts >&2
+node --import tsx --test scripts/evaluation.test.ts scripts/unseen-eval.test.ts >&2
+server --test scripts/eval/failures.ts scripts/eval/publication.ts scripts/eval/recovery.ts scripts/eval/unseen-check.ts >&2
 if [[ ${1:-} == live ]]; then
   server scripts/eval/run.ts | node --import tsx scripts/eval/report.ts $format
 fi
