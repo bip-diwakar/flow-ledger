@@ -14,7 +14,10 @@ export function snapshotSources<T extends { id: string }>(sources: T[], json: st
   return sources.filter(source => ids.has(source.id));
 }
 
-export function assertConnected(process: EnrichedDiagnosis["process"]) {
+export function assertConnected(process: {
+  steps: { id: string; type: string }[];
+  flows: { from: string; to: string }[];
+}) {
   const { steps, flows } = process;
   const ids = new Set(steps.map(step => step.id));
   function reachable(reverse: boolean) {

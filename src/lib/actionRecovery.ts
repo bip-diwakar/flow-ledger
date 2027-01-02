@@ -108,7 +108,8 @@ function loopStems(text: string) {
   const normalized = text.toLowerCase().replace(/\bre-?(?=[a-z]{4,})/g, "");
   return new Set(
     (normalized.match(/\p{L}{4,}/gu) ?? [])
-      .map(w => w.replace(/(?:ing|ed|es|s)$/, ""))
+      .filter(w => !genericLoopWords.has(w))
+      .map(w => w.replace(/(?:ments?|tions?|ing|ed|es|s)$/, "").slice(0, 6))
       .filter(w => w.length >= 4 && !genericLoopWords.has(w)),
   );
 }

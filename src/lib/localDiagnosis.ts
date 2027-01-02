@@ -1,4 +1,5 @@
-import { recoverActions } from "./actionRecovery";
+import { recoverActions, recoverLoops } from "./actionRecovery";
+import { assertConnected } from "./snapshot";
 import { z } from "zod";
 import { runStructured } from "@/lib/ai";
 import { selectEvidence, roleOf, overlaps, plausiblePair, friction, reviewPairs, supportsAction } from "./localEvidence";
@@ -127,6 +128,11 @@ export async function makeLocalDiagnosis(
   const relatedSteps = (quotes: Evidence[]) => steps
     .filter(step => step.evidence.some(item => quotes.some(quote => quote.sourceId === item.sourceId && quote.location === item.location)))
     .map(step => step.id);
+  const flows: Diagnosis["process"]["flows"] = [
+    ...steps.slice(1).map((step, i) => ({ id: `local_flow_${i + 1}`, from: steps[i].id, to: step.id, label: null, isLoopBack: false })),
+    ...recoverLoops(steps),
+  ];
+  assertConnected({ steps, flows });
 
   return {
     summary: outline.summary,
@@ -134,7 +140,7 @@ export async function makeLocalDiagnosis(
     process: {
       name: previous?.process.name ?? name,
       steps,
-      flows: steps.slice(1).map((step, i) => ({ id: `local_flow_${i + 1}`, from: steps[i].id, to: step.id, label: null, isLoopBack: false })),
+      flows,
     },
     contradictions: [...reviewPairs(lines), ...outline.disagreements].flatMap((item, i) => {
       const said = evidence(item.said);

@@ -42,7 +42,12 @@ test("a sparse carpentry outline recovers cited activities in one call and survi
   const {steps,flows}=result.process;
   assert.equal(steps[0].type,"start");
   assert.equal(steps.at(-1)?.type,"end");
-  assert.deepEqual(flows.map(f=>[f.from,f.to]),steps.slice(1).map((s,i)=>[steps[i].id,s.id]));
+  const forward=flows.filter(f=>!f.isLoopBack);
+  assert.deepEqual(forward.map(f=>[f.from,f.to]),steps.slice(1).map((s,i)=>[steps[i].id,s.id]));
+  assert.ok(metrics.loops>=1,"expected recovered rework loop");
+  const loop=flows.find(f=>f.isLoopBack)!;
+  assert.match(steps.find(s=>s.id===loop.from)!.label,/measure again/i);
+  assert.match(steps.find(s=>s.id===loop.to)!.label,/measure/i);
   const next=await makeLocalDiagnosis(name,sources,result);
   assert.deepEqual(next.process.steps.map(s=>s.id),steps.map(s=>s.id));
   const reduced=await makeLocalDiagnosis(name,sources.filter(s=>s.speakerRole!=="Workshop worker"),result);
